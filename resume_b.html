@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>김진용 이력서</title>
+<script>
+// ===== 내용 =====  (이 블록만 고치면 글이 바뀐다. 지금 들어 있는 것은 전부 예시다. 이름과 직업만 진짜다.)
+const DATA = {
+  resumeKeywords: false,   // 이력서 PDF 머리의 역량 키워드 줄. false면 뺀다(아래 역량 칸과 겹쳐서 2026-12-07에 뺌). 지우거나 true면 다시 나온다
+  sample: false,    // 2026-12-08 사용자 요청으로 "예시 내용입니다" 표시를 껐다. 아직 예시로 남은 칸은 python3 tools/lint_data.py --all 로 본다
+  me: {
+    name: "김진용", en: "Kim Jinyong", photo: "photo.jpg", job: "게임 기획자", jobEn: "Game Designer",
+    tagline: "감정이 재미가 되는 순간을 설계합니다.",
+    intro: "게임을 즐길 때도 기획할 때도,|상대가 지금 어떤 기분일지를 먼저 떠올립니다.\n재미는 플레이하는 사람의 감정에서 시작된다고 생각합니다.",   // 줄 나눔: \n은 문장 사이(화면과 PDF 모두), |는 화면에서만
+    links: [{ label: "이메일", value: "longway1232@naver.com" }, { label: "노션", value: "bow-harbor-d46.notion.site/3dd16e98dfd3812b881bd61c3880278a", text: "bow-harbor-d46.notion.site" }, { label: "이력서 PDF", value: "resume.pdf" }],
+    phone: "010-9151-5467",   // 이력 첫 장의 연락처 줄(병역과 이메일 사이). 지우면 줄이 사라진다
+    site: "kimjinyong-portfolio.netlify.app"  // 포트폴리오 웹 주소: 이력서 PDF의 "포트폴리오 보기" 단추가 여기로 연결된다 (배포 주소가 정해지면 넣는다)
+  },
+  sections: [
+    { id: "resume", ko: "이력", en: "Resume", desc: "경력, 학력, 수상" },
+    { id: "portfolio", ko: "프로젝트", en: "Portfolio", desc: "직접 기획한 작업 여섯 개" },
+    { id: "skills", ko: "보유역량", en: "Skills", desc: "할 수 있는 일과 근거" },
+    { id: "log", ko: "기획일지", en: "Log", desc: "학습, 회고, 트러블슈팅 기록" }
+  ],
+  resume: {
+    experience: [
+      { term: "2023 ~ 2025", months: "~ 2025", org: "수학 학원", role: "수학 강사", desc: "게임 기획 전 경력입니다. 수치를 다루고 설명하는 일을 했습니다." }
+    ],
+    education: [{ term: "2022 졸업", org: "서울과학기술대학교", role: "전자IT미디어공학과", desc: "" }],
+    awards: [
+      { term: "2024", org: "전북인디게임공모전", role: "대상", desc: "히어로 랜덤 디펜스 기획 총괄" }
+    ],
+    military: "육군 만기전역 (2018.01)"   // 이력 첫 장과 이력서 PDF의 병역 칸
+  },
+  // 플레이 히스토리 (이력 2장). img: "파일.jpg"를 적으면 게임 이미지 자리에 들어간다
+  play: [
+    { genre: "MMORPG", name: "메이플스토리", level: "챌린저스 서버 챌린저",
+      good: "강화 결과를 확률에 맡겨 적은 비용으로도 큰 성장을 노릴 수 있게 했습니다. 이 기대가 반복 도전과 몰입을 만듭니다.", bad: "보스 입장 기준이 스펙 단계로 나뉘어 있어 컨트롤이 좋아도 도전할 수 있는 범위가 스펙에 묶입니다." },
+    { genre: "MMORPG", name: "엘리온", level: "전 서버 1위 클랜 마스터",
+      good: "논타겟 전투에 스킬 커스터마이징을 더해 같은 직업도 운용법이 갈립니다. 클랜 단위 경쟁이 장기 접속의 동기가 됐습니다.", bad: "전투 외 콘텐츠가 부족해 성장을 마친 유저가 머물 이유가 빨리 사라졌습니다." },
+    { genre: "액션 RPG", name: "디아블로 4", level: "약 6시즌",
+      good: "시즌마다 새 메커니즘을 붙여 같은 성장 루프를 반복해도 지루하지 않게 합니다. 행운의 적중 같은 확률 트리거가 빌드를 가릅니다.", bad: "행운의 적중은 확률을 두 번 곱하는데 최종 확률을 보여 주지 않습니다. 시즌 엔드게임 목표도 초반에 빨리 소진됩니다." },
+    { genre: "MOBA", name: "리그 오브 레전드", level: "마스터 티어",
+      good: "챔피언마다 역할과 상성을 분명히 나눠 밴픽부터 전략이 시작됩니다. 오브젝트가 운영의 선택지를 만듭니다.", bad: "초반 격차를 뒤집을 장치가 적어 승패가 일찍 기울면 남은 시간이 소모전이 됩니다." },
+    { genre: "익스트랙션 FPS", name: "이스케이프 프롬 타르코프", level: "1,200시간",
+      good: "가져간 장비를 모두 잃을 수 있게 해 위험과 보상의 폭을 키웠습니다. 그 진폭이 매 판의 긴장과 도파민을 만듭니다.", bad: "알아야 할 정보가 많고 업데이트마다 바뀌어 학습 비용이 계속 쌓입니다. 신규와 복귀 유저가 붙기 어렵습니다." },
+    { genre: "생존 크래프팅", name: "아크: 서바이벌 이볼브드", level: "4,000시간",
+      good: "규칙만 주고 나머지는 유저가 만들어 가게 둔 샌드박스 구조입니다. 같은 서버도 유저에 따라 전혀 다른 게임이 됩니다.", bad: "성장에 필요한 시간이 너무 길어 시간을 많이 쓸 수 있는 유저만 남습니다. 그만큼 신규 유입이 어렵습니다." }
+  ],
+  playMore: "그 밖에 배틀그라운드, 롤토체스, 로스트아크, 알비온 온라인, 아이온2, 패스 오브 엑자일 2, 천애명월도, 섀도우 아레나를 했습니다.",
+  // kind는 대표 그림 종류: flow(흐름도), curve(밸런스 곡선), map(레벨 지도), table(표), wire(화면 설계)
+  projects: [
+    { id: "ramp", title: "R.A.M.P", genre: "4인 파티 난투", role: "팀장, 시스템", period: "2026", months: "09 ~ 11", team: "5명", tools: "Unity, Git", kind: "flow", img: "p_ramp.webp",
+      periodFull: "2026.09 ~ 11", teamFull: "기획자 5명", toolsFull: "Unity, Claude Code, Git",
+      summary: "전담 프로그래머 없이 기획자 5명이 만든 4인 난투의 규칙을 정했습니다.",
+      tasks: [{ t: "System 기획서 45편", v: "전투, 라운드, 미션 시스템 기획", s: "전투, 라운드, 미션 규칙을 두 달 동안 정리했습니다.", d: "죽이는 대신 날려 보내는 방향에 맞춰 전투, 라운드, 미션 규칙을 두 달 동안 정리했습니다." }, { t: "플레이테스트 설계", v: "플레이테스트 로그 수집, 뷰어 페이지 제작", s: "재미 가설 4개와 지표 11개로 두 번 확인했습니다.", d: "재미 가설 4개와 지표 11개를 세우고 두 번의 테스트로 확인해 2R을 다시 기획했습니다." }, { t: "판정 지연 개선", v: "네트워크 판정 지연 개선", d: "여섯 번 고쳐 참가자 근접 공격 인정률을 87.5%에서 94.8%로 올렸습니다." }, { t: "팀 작업 환경", v: "팀 AI 개발 환경 설계", d: "규칙, 명령어, 자동 검사 훅으로 5명이 같은 방식으로 작업하게 했습니다." }],
+      story: { problem: "전담 프로그래머 없이 기획자 5명이 각자 Claude Code로 Unity 멀티 게임 하나를 만들었습니다. 모든 담당이 기대는 전투와 라운드 규칙을 먼저 정해야 했고 다섯 명과 AI가 한 저장소를 동시에 건드릴 때 생길 충돌도 막아야 했습니다.",
+        decision: "죽이는 대신 날려 보내는 방향에 맞춰 강공격과 홈런, 라운드, 미션 규칙을 System 기획서로 정리했습니다. 수치는 데이터 에셋으로 빼서 다른 담당도 바로 고칠 수 있게 했고 팀 작업은 규칙, 명령어, 훅으로 같은 방식을 쓰게 했습니다.",
+        result: "기절 뒤 날리기는 의도대로 나왔고 난전은 목표에 못 미쳐 강공격과 임무를 고쳤습니다. 가장 재미없다는 답이 몰린 2R은 순환 레이스와 목숨 3개 배틀로얄로 다시 기획해 11/20 최종 빌드에 넣었습니다." },
+      steps: [{ d: "09/22", t: "프로젝트 시작" }, { d: "10/23", t: "첫 플레이테스트" }, { d: "11/06", t: "두 번째 테스트" }, { d: "11/20", t: "최종 빌드" }, { d: "지금", t: "스팀 출시 준비" }],
+      vis: { video: "ramp_pv.mp4", side: [{ cap: "1R 날리기", img: "ramp_1r_smash.webp" }, { cap: "3R 물풍선", img: "ramp_3r_balloon.webp" }, { cap: "로비", img: "ramp_lobby.webp" }],
+        groups: [{ h: "기획서", work: [
+          { cap: "홈런 기획서", img: "ramp_doc_homerun.webp", full: "ramp_doc_homerun_fullb.webp", src: "docs/design/system/homerun.md", desc: "일어나는 일을 시간 순서 표로 적었습니다." },
+          { cap: "강공격 개편 기획서", img: "ramp_doc_charge.webp", full: "ramp_doc_charge_fullb.webp", src: "docs/design/system/charge-attack-m2.md", desc: "첫 테스트 결과로 범위와 수치를 다시 정했습니다." },
+          { cap: "판정 지연 점검표", img: "ramp_doc_audit.webp", full: "ramp_doc_audit_fullb.webp", src: "docs/design/system/netcode-audit-table.md", desc: "누가 판정하는지 기능마다 코드 근거와 함께 적었습니다." }] },
+          { h: "팀 환경과 검증 도구", work: [
+          { cap: "팀 작업 규칙", img: "ramp_doc_rules.webp", full: "ramp_doc_rules_fullb.webp", src: "CLAUDE.md", desc: "다섯 명의 Claude Code가 같이 읽는 규칙 파일입니다." },
+          { cap: "지도 뷰어", img: "ramp_viewer_map_c.webp", full: "ramp_viewer_map.webp", desc: "판마다 어디서 싸웠는지 로그로 봅니다." },
+          { cap: "가설 판정", img: "ramp_verdict_c.webp", full: "ramp_verdict_fullb.webp", desc: "지표마다 목표 범위와 달성 여부를 봅니다." }] }] },
+      side: [{ cap: "1R 날리기", img: "ramp_1r_smash.webp", desc: "기절시킨 상대를 장외로 날려 보냅니다." }, { cap: "3R 물풍선", img: "ramp_3r_balloon.webp", desc: "언제 터질지 모르는 잭팟 물풍선입니다." }],
+      detail: [
+        [{ h: "한 판은 세 라운드", note: "마법과 지팡이 방망이질로 기절 수치를 채우고 기절한 상대를 풀스윙으로 날려 보냅니다. 라운드마다 번 돈을 합쳐 순위를 정합니다.", kw: 9.5, rows: [
+          { k: "1R 언덕 점령", v: "꼭대기 점령지에 혼자 서 있는 동안 돈이 쌓입니다. 중간에 돈 1등을 기절시키면 현상금을 받는 미션이 열립니다." },
+          { k: "2R 레이스", v: "체크포인트를 지나 결승선까지 달립니다. 테스트 뒤 순환 레이스와 목숨 3개 배틀로얄로 다시 기획했습니다." },
+          { k: "3R 코인 쟁탈", v: "줄어드는 파도풀에서 코인을 줍습니다. 2분에 잭팟 물풍선이 1등 머리에 붙어 돈을 빨아들입니다." }] },
+         { h: "다섯 명과 AI가 같은 방식으로", kw: 5.5, rows: [
+          { k: "규칙", v: "팀 공용 규칙 파일에 담당 폴더와 금지 작업을 적어 모든 Claude Code가 같은 기준을 읽게 했습니다." },
+          { k: "명령어", v: "작업 시작, 범위 변경, 종료를 명령어로 만들어 디스코드 작업현황에 올라가게 했습니다." },
+          { k: "훅", v: "세션을 시작할 때와 1시간마다 main의 새 커밋을 확인해 겹치는 파일을 먼저 알립니다." }] }],
+        [{ h: "테스트에서 찾아 고친 것", stack: true, rows: [
+          { k: "3명 이상 뒤엉킨 시간이 10%뿐이었습니다", v: "강공격을 몰린 상대를 휩쓰는 기술로 바꾸고 사람마다 달랐던 임무를 모두가 같은 목표를 노리는 라운드 미션으로 바꿨습니다." },
+          { k: "2R에 아무도 도착하지 못했습니다", v: "로그를 구간별로 보니 1등과 꼴등이 평균 521m 떨어져 있었습니다. 순위별 이속과 꼴등 순간이동으로 사람들을 모았습니다." },
+          { k: "13명 중 12명이 2R을 가장 재미없다고 골랐습니다", v: "회전판을 도는 순환 레이스와 목숨 3개 배틀로얄로 다시 기획했습니다." },
+          { k: "달리는 상대를 쫓아가며 때리면 맞지 않았습니다", v: "방장이 참가자가 보던 시점으로 되감아 재게 했습니다. 24번 중 13번 맞던 것이 24번 모두 맞게 됐습니다." }] },
+         { h: "플레이 기록과 지표", kw: 5.5, rows: [
+          { k: "가설", v: "핵심 재미를 가설 4개와 지표 11개로 적고 판마다 통과 여부를 봤습니다." },
+          { k: "수집", v: "판이 끝나면 로그가 팀 드라이브로 모이고 뷰어에서 판을 골라 교전 지도와 가설 판정을 봅니다." }] }]
+      ],
+      shots: [{ cap: "로비", kind: "wire", img: "ramp_lobby.webp" }, { cap: "1R 언덕 점령", kind: "map", img: "ramp_1r_hill.webp" }, { cap: "1R 1등 잡기 미션", kind: "map", img: "ramp_1r_mission.webp" }, { cap: "2R 레이스", kind: "map", img: "ramp_2r_race.webp" }, { cap: "3R 코인 쟁탈", kind: "map", img: "ramp_3r_pool.webp" }, { cap: "지도 뷰어", kind: "table", img: "ramp_viewer_map_c.webp", full: "ramp_viewer_map.webp" }],
+      outcome: "첫 플레이테스트 9판에서 기절 뒤 날리기 비율이 평균 86%로 의도대로 나왔습니다. main에 합쳐진 PR 354건 중 141건이 제 작업입니다. 11/20 최종 빌드를 완성했습니다.",
+      links: [{ type: "video", url: "youtu.be/_GndptrP3kE" }, { type: "docs", tip: "System 기획 보기", url: "bow-harbor-d46.notion.site/40416e98dfd381148467e8a219ffe3ba" }], notion: "bow-harbor-d46.notion.site/40216e98dfd38187a124fa425727317c" },
+    { id: "fox", title: "여우는 죄가 없다", genre: "리버스 타워디펜스", role: "1인 개발", period: "2026", months: "09", team: "개인", tools: "Unity", kind: "map", img: "p_fox.jpg",
+      periodFull: "2026.09 (2주)", teamFull: "개인", toolsFull: "Unity, Claude Code",
+      summary: "기획부터 플레이 버전까지 2주 동안 혼자 완성했습니다.",
+      tasks: [{ t: "막는 방식 재설계", v: "게임의 컨셉부터 상세 기획", s: "알이 벽에 실제로 부딪혀 막히게 다시 설계했습니다.", d: "미리 막으면 적이 멈춘 것처럼 보여서 투사체가 벽에 물리적으로 막히게 다시 설계했습니다." }, { t: "단계별 설계 문서", v: "하네스 기반 AI 개발 환경 설계", s: "0 ~ 10단계 문서와 확인 기준으로 AI 구현을 관리했습니다.", d: "단계별 설계 문서와 확인 기준으로 AI 구현을 관리했습니다." }, { t: "겪고 나서 설명하는 튜토리얼", v: "Claude Code / Unity MCP를 활용하여 개발", s: "화폐가 모자라는 경험으로 규칙을 먼저 전달했습니다.", d: "화폐가 모자라는 경험만으로 모든 것을 막을 수 없다는 규칙을 먼저 전달했습니다." }, { t: "로그 264판 검증", v: "플레이테스트 로그 설계", s: "설문과 플레이 로그로 설계 의도를 확인했습니다.", d: "플레이테스트 설문과 로그 264판으로 설계 의도를 확인했습니다." }],
+      story: { problem: "타워디펜스를 뒤집어 플레이어가 길을 걷는 여우가 되고 적이 길가의 닭이 되는 게임입니다. 처음에는 닭이 쏘기 전에 미리 막았더니 닭이 그냥 안 던지는 것처럼 보여 벽이 막아 줬다는 느낌이 없었습니다.",
+        decision: "닭은 항상 던지고 알이 벽에 실제로 부딪혀 막히게 바꿨습니다. 구현은 Claude Code에 맡기고 저는 0 ~ 10단계 설계 문서와 단계별 확인 기준을 쓴 뒤 단계마다 직접 플레이해 통과 여부를 정했습니다.",
+        result: "9명 중 8명이 게임을 이해했고 8명이 재미있었다고 답했습니다. 벽 위치를 고민하며 골랐다는 답은 2명뿐이라 시야를 넓히고 초반 난이도를 낮췄습니다." },
+      vis: { video: "fox_pv.mp4", groups: [
+          { h: "설계 문서", work: [
+          { cap: "낙석 함정", img: "fox_doc_doc.webp", desc: "단계와 시간, 판정 기준을 표로 적었습니다." },
+          { cap: "몬스터 3종", img: "fox_doc_system.webp", desc: "같은 스크립트에 수치만 다르게 넣어 나눴습니다." }] },
+          { pair: [{ h: "튜토리얼 설계", work: [{ cap: "학습 순서", img: "fox_doc_tutorial.webp", desc: "알려 줄 것과 그 순서의 이유를 표로 적었습니다." }] }, { h: "개발 환경 설계", work: [{ cap: "작업 규칙", img: "fox_doc_harness.webp", desc: "AI가 지킬 작업 방식과 금지 사항을 적었습니다." }] }] }] },
+      steps: [{ d: "09/07", t: "개발 시작" }, { d: "09/18", t: "플레이테스트" }, { d: "09/21", t: "폴리싱, 마무리" }],
+      side: [{ cap: "벽 세우기", img: "fox_wall.webp", desc: "제한된 화폐로 어디를 막을지 고릅니다." }, { cap: "스테이지 4", img: "fox_s4.webp", desc: "제한된 시야로 길을 따라 걷습니다." }],
+      detail: [
+        [{ h: "AI와 나눈 일", kw: "calc(50% - .8rem)", head: ["나", "Claude Code"], rows: [
+          { k: "컨셉, 설계 의도, 검증 지표 정의", v: "설계 문서를 보고 C# 스크립트 작성" },
+          { k: "0 ~ 10단계 설계 문서와 확인 기준", v: "씬, 프리팹, 컴포넌트를 에디터에서 직접 구성" },
+          { k: "단계마다 직접 플레이해 통과 판단", v: "단계가 끝날 때마다 중간 보고" },
+          { k: "범위 결정, 테스트 설계, 결과 해석", v: "플레이 로그 수집 도구 구현" }] },
+         { h: "AI 작업 규칙", type: "note", note: "문서에 없는 것은 정하지 말고 묻기, 한 번에 한 단계씩 하고 보고하기, 기획 문서는 고치지 않기. 이 세 가지를 지키게 했습니다." },
+         { h: "확인하려던 설계 의도", kw: 9, rows: [
+          { k: "화폐 밸런스", v: "어디를 막고 어디를 포기할지 고르게 했습니다." },
+          { k: "제한된 시야", v: "테스트에서는 이 압박이 선택 자체를 지웠습니다." }] }],
+        [{ h: "플레이테스트 9명", type: "bars", rows: [
+          { k: "게임을 이해했다", p: 88.9, x: "8/9" }, { k: "재미있었다", p: 88.9, x: "8/9" }, { k: "시야가 너무 좁다", p: 77.8, x: "7/9" }, { k: "어려웠다", p: 77.8, x: "7/9" }, { k: "벽 배치가 너무 빠듯했다", p: 66.7, x: "6/9" }, { k: "벽 위치를 고민하며 골랐다", p: 22.2, x: "2/9" }] },
+         { h: "부딪힌 문제", stack: true, rows: [
+          { k: "문서와 구현이 어긋났습니다", v: "막는 방식을 바꿨는데 확인 기준은 예전 그대로였습니다. 설계가 바뀌면 코드보다 문서를 먼저 고칩니다." },
+          { k: "AI 탓을 할 뻔했습니다", v: "프리팹이 초기화된 원인은 제가 FBX를 손으로 다시 불러온 것이었습니다. 제가 한 조작도 기록에 남깁니다." }] }]
+      ],
+      shots: [{ cap: "튜토리얼", kind: "map", img: "fox_tutorial.webp" }, { cap: "스테이지 2", kind: "map", img: "fox_s2.webp" }, { cap: "벽 세우기", kind: "map", img: "fox_wall.webp" }, { cap: "스테이지 5", kind: "map", img: "fox_stage5.webp" }],
+      outcome: "9/18 플레이테스트에서 9명 중 8명이 게임을 이해했고 8명이 재미있었다고 답했습니다. 시야가 좁다는 답이 7명이라 시야 반경을 한 번 더 넓혀 마무리했습니다.",
+      links: [{ type: "video", url: "youtu.be/KIPd0F1q3HQ" }, { type: "retro", tip: "회고 읽기", url: "bow-harbor-d46.notion.site/3e416e98dfd381608602ceb32e7efdfa" }], notion: "bow-harbor-d46.notion.site/3dd16e98dfd381249fa9f8a7a850c73a" },
+    { id: "maple", title: "몬스터파크 제안서", genre: "메이플키우기 콘텐츠", role: "콘텐츠 기획", period: "2026", months: "08", team: "개인", tools: "PowerPoint", kind: "table", img: "p_maple.jpg",
+      periodFull: "2026.08", teamFull: "개인", toolsFull: "PowerPoint, Notion",
+      summary: "비어 있던 '주간 × 경험치' 칸을 채우는 콘텐츠를 제안했습니다.",
+      tasks: [{ t: "주간 콘텐츠로 전환", v: "신규 주간 콘텐츠 컨셉 제안", s: "기존 일일 경험치 던전과 겹쳐 방향을 바꿨습니다.", d: "일일로 설계하면 기존 경험치 던전과 겹쳐서 주간 콘텐츠로 방향을 바꿨습니다." }, { t: "실측값으로 보상 역산", v: "콘텐츠 구조 및 레벨 구간별 보상 설계", s: "제 계정의 경험치 던전 실측값에서 역산했습니다.", d: "제 계정의 경험치 던전 실측값을 기준으로 보상을 역산했습니다." }, { t: "6스테이지 구조", v: "콘텐츠 BM 연결 확장 및 설계", s: "신규 아트 없이 챕터 맵과 몬스터를 재구성했습니다.", d: "신규 아트 없이 챕터 맵과 몬스터를 재구성해 6스테이지 구조로 설계했습니다." }, { t: "소모 가속 방지", v: "콘텐츠 소모 속도 조절 설계", s: "소모 가속을 막는 장치를 3중으로 두었습니다.", d: "소모 가속을 막는 장치를 3중으로 두었습니다." }],
+      story: { problem: "메이플키우기 콘텐츠를 주기와 보상으로 나눠 보면 '주간 × 경험치' 칸이 비어 있었습니다. 원작처럼 일일 콘텐츠로 설계했더니 기존 일일 경험치 던전과 역할이 겹쳤습니다.",
+        decision: "주간 콘텐츠로 방향을 바꾸고 제 계정(Lv.105, 28챕터)의 경험치 던전 실측값으로 레벨 구간별 보상을 역산했습니다. 너무 빨리 소모될 수 있다는 우려에는 통제 장치 세 가지를 넣었습니다.",
+        result: "역기획, 신규 설계, BM을 22페이지 제안서로 정리했습니다. 실측값에서 역산한 수치라 근거를 설명할 수 있습니다." },
+      vis: { pages: [{ cap: "표지", img: "mp_cover.webp", full: "mp_cover_big.webp" }, { cap: "제안 배경", img: "mp_gap.webp", full: "mp_gap_big.webp" }, { cap: "스테이지 구성", img: "mp_reward.webp", full: "mp_reward_big.webp" }, { cap: "BM 설계", img: "mp_bm.webp", full: "mp_bm_big.webp" }] },
+      aside: { h: "빈칸 찾기", note: "콘텐츠를 주기와 보상으로 나누면 한 칸이 비어 있었습니다.", c3: true, kw: 5, head: ["", "성장 보상", "경험치 보상"], rows: [
+          { k: "일일", v: "기존 콘텐츠 있음", x: "기존 경험치 던전" }, { k: "주간", v: "기존 콘텐츠 있음", x: "비어 있음, 몬스터파크 제안" }] },
+      detail: [
+        [{ h: "설계 기준", kw: 7.5, rows: [
+          { k: "원작 분석", v: "원작 몬스터파크의 룰별 기획 의도를 정리하고 메이플키우기 적용 매핑표를 만들었습니다." },
+          { k: "구조", v: "챕터 맵과 몬스터를 재구성한 6스테이지입니다. 신규 아트 없이 데이터 작업 위주로 잡았습니다." },
+          { k: "보상 기준", v: "제 계정(Lv.105, 28챕터)의 경험치 던전 실측값에서 레벨 구간별 보상을 역산했습니다." },] },
+         { h: "제안서 22페이지의 구성", kw: 9.5, rows: [
+          { k: "역기획", v: "원작 몬스터파크의 룰과 룰별 기획 의도" }, { k: "신규 설계", v: "6스테이지 구조와 레벨 구간별 보상" }, { k: "BM", v: "입장권, 전용 상점, 핫딜, 멤버십 연동" }] }],
+        [{ h: "제안 배경", type: "note", note: "메이플키우기 콘텐츠를 주기(일일, 주간)와 보상(성장, 경험치)으로 나눠 보면 '주간 × 경험치' 칸이 비어 있습니다. 이 칸을 채우면서 5차 전직 전에 진입할 수 있는 유저층을 미리 늘려 두는 상시 콘텐츠를 목표로 했습니다." },
+         { h: "소모 속도를 막는 장치", note: "콘텐츠를 너무 빨리 소모할 수 있다는 우려에 맞춰 세 가지를 넣었습니다.", type: "list", rows: ["주 5회 상한", "챕터 해금 선행", "Lv.120 이후 효율 급감"] },
+         { h: "BM", kw: 9.5, rows: [
+          { k: "2단 입장권", v: "레드 다이아에서 블루 다이아로 넘어가는 두 단계입니다." }, { k: "전용 상점", v: "경험치에 특화한 상점입니다." }, { k: "핫딜, 멤버십", v: "조건을 채우면 열리는 핫딜과 기존 멤버십 연동입니다." }] }],
+        [{ h: "검토하며 고친 것", stack: true, rows: [
+          { k: "기존 콘텐츠와 역할이 겹쳤습니다", v: "일일 콘텐츠로 설계하면 기존 일일 경험치 던전과 겹쳐서 주간으로 바꿨습니다." },
+          { k: "문서 안에서 말이 어긋났습니다", v: "배경은 후반 성장 정체 해결인데 한계에는 Lv.110 이후 효율 급감이 적혀 있었습니다. 임계 레벨을 Lv.120으로 올렸습니다." },
+          { k: "없어진 콘텐츠가 레퍼런스에 섞였습니다", v: "익스트림 몬스터파크처럼 이미 없어진 콘텐츠를 빼고 현재 라이브 기준으로 다시 정리했습니다." }] },
+         { h: "배운 점", type: "list", rows: ["신규 콘텐츠는 기존 콘텐츠와 겹치는 곳부터 봅니다.", "직접 잰 값에서 역산하면 수치를 설명할 수 있습니다.", "모순은 문서 전체를 놓고 찾습니다.", "BM은 기존 틀에 끼우면 유저가 새로 배울 것이 없습니다."] }]
+      ],
+      shots: [{ cap: "콘텐츠 빈칸 찾기", kind: "table" }, { cap: "레벨 구간별 보상", kind: "curve" }, { cap: "주화 수급 계산", kind: "table" }],
+      outcome: "22페이지 제안서로 정리했습니다. 실측값에서 역산한 수치라 근거를 설명할 수 있습니다.",
+      links: [{ type: "pdf", url: "drive.google.com/file/d/1iEwfqbnNBuMysfIKyk0RIjHo_7Ij6prU/view?usp=drivesdk" }, { type: "retro", tip: "회고 읽기", url: "bow-harbor-d46.notion.site/3e816e98dfd381518484f4f78012a709" }], notion: "bow-harbor-d46.notion.site/3dd16e98dfd381b1a380eb7ef88621bf" },
+    { id: "gwigyeol", title: "귀결: 혼의 기억", genre: "3D 퍼즐 전투 어드벤처", role: "시스템, 레벨", period: "2025", months: "04 ~ 10", team: "7명", tools: "UE5", kind: "map", img: "p_gwigyeol.jpg",
+      periodFull: "2025.04 ~ 10", teamFull: "7명 (기획 2)", toolsFull: "Unreal Engine 5",
+      summary: "7인 팀에서 시스템, 레벨, 밸런스 기획을 맡았습니다.",
+      tasks: [{ t: "구체적인 기획서", v: "시스템 기획서 작성", s: "동작, 속도, 모션, 이펙트까지 적었습니다.", d: "동작, 속도, 모션, 이펙트까지 적어 개발과 아트가 같은 결과물을 떠올리게 했습니다." }, { t: "1관문 레벨", v: "1 ~ 3관문 레벨 프로토타입 구성", s: "100m 복도에 함정과 몹 스폰 위치까지 그렸습니다.", d: "100m 복도에 함정과 몹 스폰, 기억조각 위치까지 그려서 넘겼습니다." }, { t: "밸런스 조정", v: "게임 난이도 Q/A", s: "빌드 테스트를 하며 무기와 성장 수치를 고쳤습니다.", d: "마지막 한 달 동안 빌드 테스트를 하며 활 우클릭 피해를 50에서 35로 낮추는 등 수치를 고쳤습니다." }, { t: "대사와 안내 문구", v: "튜토리얼 설계", s: "2관문 NPC 대사와 화면 안내 문구를 썼습니다.", d: "2관문 NPC 대사와 화면 안내 문구를 썼습니다." }],
+      story: { problem: "'검을 2번 휘둘러 OO의 피해'처럼 짧게 쓴 기획서 때문에 개발과 아트가 서로 다른 결과물을 떠올리는 일이 반복됐습니다.",
+        decision: "어떤 방식으로, 어느 속도로, 어떤 모션과 이펙트와 함께인지까지 적었습니다. 구현이 어려운 부분은 개발 쪽 의견을 듣고 기획을 고쳤습니다. 1관문은 100m 복도에 함정과 몹 스폰, 기억조각 위치까지 그려서 넘겼습니다.",
+        result: "숙명여대 시각디자인과 졸업전시와 제3회 UNICON에 출품했습니다. 보스전과 엔딩은 전시 이후로 미뤘습니다. 지금도 기획서를 쓸 때 같은 기준을 지킵니다." },
+      vis: { groups: [{ h: "기획서", work: [{ cap: "1관문 함정 배치도" }, { cap: "전투 수치 표" }, { cap: "보스 패턴 기획" }] }] },
+      steps: [{ d: "4월", t: "페이퍼 프로토타입" }, { d: "7월", t: "1관문 함정 배치" }, { d: "8 ~ 9월", t: "2인 멀티 게임에서 1인 게임으로 재설계" }, { d: "10월", t: "테스트와 밸런싱" }],
+      aside: { h: "세 관문", note: "저승사자가 되어 한 죄인의 기억 속 세 관문을 돌며 흩어진 영혼을 인도합니다.", kw: 9, rows: [
+          { k: "1관문 회사 복도", v: "도망치는 영혼을 청동방울로 밀어 출구까지 인도합니다. 함정과 CCTV를 피해야 합니다." },
+          { k: "2관문 사무실", v: "단서로 순서와 선택지를 찾아 제한 시간 안에 오브젝트를 조작합니다." },
+          { k: "3관문 옥상", v: "사물을 밀어 길을 막고 결계를 지키는 디펜스입니다." }] },
+      detail: [
+        [{ h: "맡은 문서", type: "list", rows: ["관문별 기믹과 맵 기획, 1관문 함정 배치", "전투와 스탯 수치 설계", "UI 기획서, 보스전 기획서, 세이브포인트 요청서"] },
+         { h: "10월 테스트 피드백과 조치", kw: 13.5, rows: [
+          { k: "기억조각을 안 찾음", v: "첫 소리가 들릴 때 안내 문구를 넣었습니다." }, { k: "가면 스킬을 안 씀", v: "가면을 고른 직후 Q 키 안내를 넣었습니다." }, { k: "진행 방향을 잃음", v: "디자인팀에 벽 화살표와 관문 표시를 요청했습니다." }] },
+         { h: "2인 협동에서 1인용으로", type: "note", note: "7월 회사 시연 일정에 맞춰 솔로 버전을 먼저 만들었고 8월 말에 1인용으로 확정됐습니다. 혼자 하면 너무 쉬워진 2관문에는 함정과 도어락 비밀번호를 더했고 1인 기준으로 넓었던 허브와 3관문은 줄였습니다." }],
+        [{ h: "기획이 바뀐 곳", c3: true, kw: 8.5, head: ["대상", "처음", "최종"], rows: [
+          { k: "영혼 인도", v: "방망이로 때려서 이동", x: "청동방울 파동으로 밀기" },
+          { k: "활", v: "좌우 클릭 차이가 미미", x: "좌클릭은 빠르고 약하게, 우클릭은 모아서 강하게" },
+          { k: "플레이 인원", v: "2인 멀티 협동", x: "1인 솔로" },
+          { k: "2관문", v: "2인 정보 교환 퍼즐", x: "1인 퍼즐에 함정과 도어락 비밀번호 추가" },
+          { k: "보스", v: "연꽃과 식물 컨셉", x: "장승 컨셉" }] },
+         { h: "4월 프로토타입 테스트에서 깨진 것", stack: true, rows: [
+          { k: "설정과 맞지 않는 조작", v: "영혼을 방망이로 때려서 옮기는 방식이 '인도'와 안 맞는다는 피드백을 받아 청동방울 파동으로 밀게 바꿨습니다." },
+          { k: "전달되지 않은 규칙", v: "2관문은 순서를 지켜야 한다는 것을 몰랐고 3관문 상자는 배경처럼 보였습니다." }] }],
+        [{ h: "마지막 한 달, 빌드 테스트 뒤 고친 수치", stack: true, rows: [
+          { k: "활 우클릭 피해", v: "다른 무기보다 과하게 강했습니다.", x: "50 → 35" },
+          { k: "기력 1당 체력", v: "성장 폭을 줄였습니다.", x: "+25 → +20" },
+          { k: "결심 1당 공격력", v: "성장 폭을 줄였습니다.", x: "+5 → +2" },
+          { k: "몬스터 능력치", v: "스탯 성장이 체감되지 않아 스테이지별 배율을 넣었습니다.", x: "배율 적용" },
+          { k: "1관문 함정", v: "전시용 빌드 난이도가 너무 높아 개수와 타이밍을 완화했습니다.", x: "완화" }] },
+         { h: "가장 아팠던 결정", type: "note", note: "졸업전시 이틀 전 테스트한 4명 중 2명이 1관문에서 포기했습니다. 영혼이 벽에 끼는 문제를 고치자고 제안했지만 남은 시간에는 UI 수정이 먼저였습니다. 더 일찍 발견해 더 일찍 꺼냈어야 했습니다." }]
+      ],
+      shots: [{ cap: "1관문 함정 배치", kind: "map" }, { cap: "전투 수치 표", kind: "table" }, { cap: "보스 패턴 기획", kind: "flow" }],
+      outcome: "숙명여대 시각디자인과 졸업전시와 제3회 UNICON에 출품했습니다.",
+      links: [{ type: "video", url: "youtu.be/Ixv_3zEEVdQ" }], notion: "bow-harbor-d46.notion.site/3fb16e98dfd38178bda3dd3f721c3ce6" },
+    { id: "hero", title: "히어로 랜덤 디펜스", genre: "랜덤 디펜스", role: "기획 총괄", period: "2024", months: "07 ~ 08", team: "3명", tools: "Unity", kind: "curve", img: "p_hero.jpg",
+      periodFull: "2024.07 ~ 08", teamFull: "3명 (기획 1, 개발 2)", toolsFull: "Unity",
+      summary: "난이도 불만을 전달 문제로 다시 읽고 고쳐 공모전 대상을 받았습니다.",
+      tasks: [{ t: "등급 기준 수치화", v: "스테이지 난이도 밸런스 설계", s: "구간마다 필요한 유닛 등급을 수치로 정했습니다.", d: "구간마다 필요한 유닛 등급을 수치로 정하고 몬스터 체력과 방어력을 스테이지마다 크게 올렸습니다." }, { t: "뽑기와 합성 확률", v: "뽑기, 합성 확률 설계", s: "합성 기대값에서 뽑기 확률을 가져왔습니다.", d: "합성 기대값에서 뽑기 확률을 가져와 어느 쪽으로 얻든 기대값이 같게 했습니다." }, { t: "히든 미션 34개", v: "히든 미션 34개 기획", s: "수집, 도박, 타임어택에도 보상을 걸었습니다.", d: "수집, 도박, 타임어택 같은 다른 플레이에도 보상을 걸었습니다." }, { t: "시연 피드백 반영", v: "시연 피드백 반영, UI 개선", s: "기준을 알려 주는 팝업을 넣고 글자를 고쳤습니다.", d: "기준을 알려 주는 팝업을 넣고 글자 크기와 줄바꿈을 고쳤습니다." }],
+      story: { problem: "UNICON 시연에서 가장 많이 나온 피드백이 난이도였습니다. 수치 자체보다 어떤 등급의 유닛이 필요한지 전달하지 못한 것이 원인이었습니다.",
+        decision: "구간마다 필요한 유닛 등급을 수치로 정하고 몬스터 체력과 방어력을 스테이지마다 크게 올려 상위 등급의 가치를 키웠습니다. 시연 뒤에는 이 기준을 알려 주는 팝업을 넣고 글자 크기와 줄바꿈을 고쳤습니다.",
+        result: "이 개선 버전으로 전북인디게임공모전 대상을 받았습니다. 수치가 맞아도 플레이어가 이유를 모르면 그냥 어려운 게임이 된다는 것을 배웠습니다." },
+      vis: { groups: [{ h: "기획 자료", work: [{ cap: "게임 화면" }, { cap: "뽑기와 합성 확률" }, { cap: "히든 미션 34개" }] }] },
+      steps: [{ d: "07/04", t: "개발 시작" }, { d: "08/20", t: "개발 완료" }, { d: "2024", t: "UNICON 출품" }, { d: "2024", t: "공모전 대상" }],
+      aside: { h: "규모", kw: 7.5, rows: [
+          { k: "유닛", v: "일반, 고급, 희귀, 전설, 신화 5등급에 5종씩 25종입니다." },
+          { k: "스테이지", v: "50개입니다. 10스테이지마다 보스, 그 사이 5스테이지마다 미니보스가 나옵니다." },
+          { k: "패배 조건", v: "필드에 몬스터가 100마리 쌓이면 집니다." },
+          { k: "신화 조합", v: "신화 5종은 정해진 유닛 3개를 모아야 만듭니다." }] },
+      detail: [
+        [{ h: "실패에도 보상을 건 히든 미션", note: "미션 34개는 처음에 가려져 있고 조건을 달성하면 내용이 열립니다.", type: "list", rows: ["유닛 소환 꽝 10번, 룰렛 꽝 5번, 합성 실패 20번에도 다이아를 줍니다.", "패배 직전인 100마리까지 버티면 골드를 줍니다.", "골드를 딱 7,777 들고 있으면 머니건이 켜집니다."] },
+         { h: "다이아 2개로 하는 도박", kw: 5, rows: [{ k: "룰렛", v: "기대값이 다이아 1.7개로 건 2개보다 적습니다. 꽝이 쌓이면 히든 미션으로 보상합니다." }] },
+         { h: "재화", kw: 5, rows: [{ k: "골드", v: "스테이지가 끝나면 '스테이지 × 20 + 보유 골드의 10%'를 더 줍니다. 뽑기와 일반 ~ 희귀 업그레이드에 씁니다." }, { k: "다이아", v: "미니보스, 보스, 희귀와 전설 판매, 히든 미션으로 얻고 희귀 이상 업그레이드와 도박에 씁니다." }] }],
+        [{ h: "뽑기 확률", note: "합성 성공률(고급 100%, 희귀 75%, 전설 50%)로 계산한 기대값 72 : 24 : 6 : 1에서 가져왔습니다. 뽑기로 얻든 합성으로 얻든 등급별 기대값이 같습니다.", type: "bars", rows: [
+          { k: "일반", p: 70, x: "70%" }, { k: "고급", p: 23.3, x: "23.3%" }, { k: "희귀", p: 5.8, x: "5.8%" }, { k: "전설", p: 0.9, x: "0.9%" }] },
+         { h: "몬스터 체력", note: "오르는 폭을 구간마다 키워 상위 등급이 필요해지게 했습니다.", type: "bars", rows: [
+          { k: "1스테이지", p: 0.2, x: "1,500" }, { k: "11스테이지", p: 2.8, x: "21,000" }, { k: "21스테이지", p: 12.9, x: "96,000" }, { k: "31스테이지", p: 37.9, x: "282,000" }, { k: "41스테이지", p: 100, x: "744,000" }] }],
+        [{ h: "밸런스를 잡으며 내린 판단", stack: true, rows: [
+          { k: "방어력 감소는 고정값으로", v: "퍼센트로 하면 다른 효과와 겹칠 때 계산이 애매해집니다." },
+          { k: "피해 감소율은 방어력 / (방어력 + C)", v: "C 하나만 바꿔도 방어력 효율 전체를 조정할 수 있습니다." },
+          { k: "공격력 단위를 키움", v: "세밀하게 조정할 수 있게 했습니다.", x: "2 → 200" },
+          { k: "모아 두는 선택에도 보상", v: "스테이지가 끝나면 보유 골드의 10%를 더 줍니다." }] },
+         { h: "신화와 히든 스킬", kw: 7.5, rows: [
+          { k: "조합", v: "마그너스는 막더스, 아아솔, 바바리안처럼 등급이 섞인 유닛 3개로 만듭니다." }, { k: "히든 스킬", v: "마리오는 벙커와 솔져가 필드에 있으면 4000% 대신 8000% 총알을 쏩니다." }, { k: "자동 소환", v: "유미는 전설 5종이 모두 모이면 소환됩니다." }] }]
+      ],
+      shots: [{ cap: "몬스터 체력 곡선", kind: "curve" }, { cap: "뽑기와 합성 확률", kind: "table" }, { cap: "히든 미션 34개", kind: "table" }],
+      outcome: "개선 버전으로 전북인디게임공모전 대상을 받았습니다. 유닛 25종, 50스테이지, 히든 미션 34개 규모입니다.",
+      links: [{ type: "retro", tip: "회고 읽기", url: "bow-harbor-d46.notion.site/3fc16e98dfd381c8a88cf0319adab153" }], notion: "bow-harbor-d46.notion.site/3ff16e98dfd3815b8d7bfba72c1dc636" },
+    { id: "more", title: "그 밖의 작업", genre: "코스워크, 역기획, 분석", resumeTitle: "디벨로켓 코스워크", resumeLink: false, role: "기획 과제", period: "2026", months: "04 ~ 12", team: "과제별", tools: "Sheets, PPT", kind: "table",
+      periodFull: "2025 ~ 2026", teamFull: "개인, 팀 과제", toolsFull: "Sheets, PPT, Figma",
+      summary: "레벨, 퀘스트, 역기획, 게임 분석을 실제 게임에 대입해 연습했습니다.",
+      tasks: [{ t: "레벨디자인 시공의 심연", d: "아이온2에 맞춰 PvP와 PvE를 섞은 던전을 13섹션 문서로 설계했습니다." }, { t: "퀘스트 시스템 설계", d: "퀘스트 22개를 6챕터와 연동 테이블 6개 구조로 짰습니다." }, { t: "THE GLITCH", d: "비주얼 노벨 방탈출 팀 과제에서 타임루프 방에 프레임 1,335개를 연결했습니다." }, { t: "어비셜 코어", d: "5인 팀 과제에서 스탯을 3개로 덜어내고 방어 공식과 재료 수치를 목표에서 역산했습니다." }],
+      works: [
+        { t: "방어력 공식 역산", m: "2026.10, 수치 분석", d: "'도깨비의 세계'에서 직접 맞아 보며 기록해 비율형 공식과 K≈2,380을 확정했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381f19f51e0e1a163022b" },
+        { t: "퀘스트 시스템 설계", m: "2026.06, 퀘스트와 데이터", d: "퀘스트 22개를 6챕터와 서로 연결된 테이블 6개로 옮겼습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" },
+        { t: "레벨디자인 시공의 심연", m: "2026.06, 레벨 디자인", d: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전을 13섹션 문서와 감정 곡선 차트로 설계했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" },
+        { t: "어비셜 코어", m: "2026.05 ~ 06, 5인 팀 과제", d: "스탯을 3개로 덜어내고 방어 공식과 재료 수치를 목표에서 역산했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd3818f9a24e21e7b5657ee" },
+        { t: "갤러그 시스템 역기획", m: "2026.05, 역기획", d: "공개되지 않은 수치를 '2.5초 = 속도 1' 기준 단위로 정의해 규칙 단위까지 문서로 옮겼습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381f2afa1cd3cf2c759d3" },
+        { t: "'이환' 출시 게임 분석", m: "2026.05, 게임 분석", d: "출시 직후 게임을 개요부터 BM까지 한 문서로 분석했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381039583c66de0c589bf" },
+        { t: "THE GLITCH", m: "2026.04, 5인 팀 과제", d: "Figma로 만든 비주얼 노벨 방탈출에서 타임루프 방에 프레임 1,335개를 직접 연결했습니다.", link: "bow-harbor-d46.notion.site/3fd16e98dfd3813a8725ea1db6652b03" },
+        { t: "이터널 리턴 신규 실험체 히카루", m: "2025, 캐릭터 기획서", d: "빛과 어둠 표식을 순환시키며 한 명을 끝까지 쫓는 암살자를 22장으로 설계했습니다.", link: "bow-harbor-d46.notion.site/3ff16e98dfd3811c8e70ec860ef88ac3" }
+      ],
+      detail: [
+        [{ h: "THE GLITCH", note: "비주얼 노벨 방탈출, 5인 팀 과제, R5 기획과 레벨 검토", img: "p_glitch.jpg", kw: 4.5, rows: [
+          { k: "문제", v: "Figma에는 변수도 조건문도 없어서 타임루프 방의 상태가 바뀔 때마다 화면을 통째로 복제해 연결해야 했습니다." },
+          { k: "결정", v: "규칙은 설명서 대신 캐릭터 대화로 알아채게 했습니다. 경우의 수가 감당이 안 돼 조사 순서에 따른 결과만 남겼습니다." },
+          { k: "결과", v: "R5에만 프레임 1,335개와 연결 2,364개가 들었습니다. 분기가 많을수록 화면보다 상태 설계가 먼저입니다." }] }],
+        [{ h: "어비셜 코어", note: "5인 팀 과제, 전투와 스킬과 성장 기획", kw: 4.5, rows: [
+          { k: "문제", v: "초안 스탯이 11종 능력치와 4스탯으로 너무 많았고 방어력과 재료 수치를 정할 기준이 없었습니다." },
+          { k: "결정", v: "MP, INT, 회피를 덜어내 3스탯으로 줄였습니다. 방어력은 '100에서 50% 감소'를 기준으로 K=100을 역산했고 재료는 던전 목표에서 거꾸로 계산해 구간마다 2배씩 늘렸습니다." },
+          { k: "결과", v: "12챕터 전투 시스템 기획서와 성장, 코어트리, 파츠강화 문서, 능력치와 스킬, 재료 계산 테이블을 만들었습니다." }] },
+         { h: "레벨디자인 시공의 심연", note: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전, 개인 과제", kw: 4.5, rows: [
+          { k: "문제", v: "레퍼런스인 알비온 온라인의 커럽트 던전과 달리 아이온2는 진영이 나뉘어 있습니다. 이 구조에서 유저가 몰입할 PvPvE를 고민했습니다." },
+          { k: "결정", v: "레퍼런스를 참고해 감정 곡선 차트를 그리고 이를 기준으로 던전을 설계했습니다." },
+          { k: "결과", v: "13섹션 레벨 디자인 문서와 레벨 에디터 작업물을 만들었습니다." }] }],
+        [{ h: "방어력 공식 역산", note: "'도깨비의 세계' 실측 데이터 분석, 개인", kw: 4.5, rows: [
+          { k: "문제", v: "게임 안에서 방어력이 실제로 어떤 공식으로 작동하는지 공개되어 있지 않았습니다." },
+          { k: "결정", v: "같은 몬스터에게 방어력을 바꿔 가며 4번 맞고 차감형과 비율형 가설 중 기록에 맞는 쪽을 비교했습니다. 11월에 고레벨 몬스터로 다시 재서 검증했습니다." },
+          { k: "결과", v: "비율형(K≈2,380)으로 확정했습니다. 일반 몬스터는 방어력이 0이라 방어력 감소 스킬이 보스전 전용이라는 것도 확인했습니다." }] },
+         { h: "디아블로 4 '행운의 적중' 분석", note: "확률 트리거 시스템 분석, 시즌 15 기준, 개인", kw: 4.5, rows: [
+          { k: "문제", v: "스킬 확률과 장비 효과 확률이 곱해지는 구조라 툴팁 숫자를 최종 확률로 착각하기 쉽고 발동해도 티가 잘 나지 않습니다." },
+          { k: "결정", v: "판정 순서를 단계별로 풀고 도적 스킬 계수로 최종 확률을 계산했습니다." },
+          { k: "결과", v: "최종 확률을 툴팁에 보여 주고 발동 순간을 데미지 플로팅으로 구분하는 개선안을 냈습니다." }] }]
+      ],
+      shots: [{ cap: "THE GLITCH", kind: "flow", img: "p_glitch.jpg" }, { cap: "시공의 심연 레벨", kind: "map" }, { cap: "퀘스트 연동 표", kind: "table" }],
+      outcome: "하나를 설계해도 다른 시스템과 어디서 맞물리는지부터 보게 됐습니다.",
+      links: [{ type: "play", url: "www.figma.com/proto/Pw41D43VaQMEDEYAYr8HaL/%EB%B9%84%EC%A3%BC%EC%96%BC%EB%85%B8%EB%B2%A8?node-id=0-1&t=iGKfucL0obqJpWIO-1" }], notion: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" }
+  ],
+  skills: {
+    // short(선택): 명찰(첫 화면, 이력서 PDF 머리)과 이력 화면 SKILLS 칸처럼 나열되는 자리에 쓰는 짧은 이름. 없으면 name
+    groups: [
+      { name: "시스템 / 콘텐츠 기획", img: "sk_system.webp", doc: true, desc: "기존 시스템과 맞물리는 지점부터 봅니다.", points: ["새 콘텐츠가 기존 콘텐츠와 겹치지 않는 자리를 찾습니다.", "규칙 하나가 다른 시스템에 주는 영향까지 함께 설계합니다.", "보상과 수치는 실제 데이터에서 근거를 잡습니다."], proof: ["R.A.M.P", "몬스터파크 제안서"] },
+      { name: "긴장감과 짜릿함을 설계하는 기획자", short: "긴장감과 짜릿함", card: "긴장감과 짜릿함 설계", cardDesc: "손에 땀이 나는 순간을 좋아합니다.", img: "sk_tension.webp", fit: true, desc: "결과를 알 수 없어서 손에 땀이 나는 순간을 좋아합니다.", points: ["잃을 게 있어야 얻었을 때 짜릿하다", "마지막 순간까지 결과를 알 수 없어야 한다", "보상이 없으면 다시 하기 싫다", "쉴 틈이 없으면 지친다"], proof: [], link: { t: "긴장감 포트폴리오", url: "claude.ai/artifact/ULGNyC7qe76eMRA7iG4CSo" } },
+      { name: "구체적인 기획서", img: "sk_doc.webp", doc: true, desc: "읽는 사람이 같은 장면을 떠올리게 씁니다.", points: ["동작, 속도, 연출까지 수치와 함께 적습니다.", "일어나는 일을 시간 순서대로 표로 정리합니다.", "확정된 내용과 임시 내용을 구분해 표시합니다."], proof: ["귀결: 혼의 기억", "R.A.M.P"] },
+      { name: "AI 활용 및 개발 환경 설계", img: "sk_ai.webp", doc: true, cardDesc: "AI가 일하는 방식까지 설계합니다.", desc: "AI가 일하는 방식까지 설계해 결과를 끌어냅니다.", points: ["단계별 설계 문서로 AI 구현을 관리합니다.", "Blender, Notion, Figma 같은 툴을 MCP로 연결해 업무 효율을 높입니다.", "규칙, 명령어, 훅으로 같은 기준을 지키게 합니다.", "개인의 방식을 팀 환경으로 넓혀 적용할 수 있습니다."], proof: [], link: { t: "AI 개발 환경 설계", url: "bow-harbor-d46.notion.site/40216e98dfd3815baf62de74cd6bf691" } }
+    ],
+    tools: ["Claude Code", "Unity", "Unreal Engine 5", "Blender", "MS Office", "G Workspace", "Notion", "Figma", "Jira", "Confluence", "Git"],
+    // 도구 로고: 도구 이름 → all3/img/ 아래 파일. 이 칸이 있으면 보유역량의 TOOLS 줄이 로고 칸으로 바뀐다. 이름이 여기 없으면 글자만 나온다
+    toolNotes: { "Claude Code": "단계별 설계 문서로 AI 구현을 관리해 1인 개발을 완성하고 팀 개발 환경을 만들었습니다.", "Unity": "여우는 죄가 없다, 히어로 랜덤 디펜스, R.A.M.P", "Unreal Engine 5": "귀결: 혼의 기억 7인 팀 프로젝트", "Blender": "R.A.M.P의 타격감 이펙트를 Blender MCP로 만들었습니다.", "MS Office": "PowerPoint 22페이지 제안서, Word 역기획서, Excel 수치표", "G Workspace": "Sheets로 보상 역산과 계산 테이블, Forms로 플레이테스트 설문", "Notion": "기획 일지와 회고", "Figma": "팀 기획 보드, 비주얼 노벨 분기 프로토타입", "Jira": "팀 프로젝트 일정 관리", "Confluence": "팀 프로젝트 문서 관리", "Git": "팀 프로젝트 형상 관리" },
+    toolIcons: { "Claude Code": "tools/claude.png", "Unity": "tools/unity.png", "Unreal Engine 5": "tools/unreal.png", "Blender": "tools/blender.png", "MS Office": "tools/msoffice.png", "G Workspace": "tools/google.png", "Notion": "tools/notion.svg", "Figma": "tools/figma.svg", "Jira": "tools/jira.png", "Confluence": "tools/confluence.png", "Git": "tools/git.png" }
+  },
+  log: [
+    { date: "2026.11.16", title: "2R을 순환 레이스로 다시 짜기", sec: "팀 프로젝트", tag: "학습", sum: "플레이테스트에서 13명 중 12명이 가장 재미없다고 꼽은 라운드를 회전판 순환 레이스로 새로 짰습니다.", excerpt: "사람을 모으는 장치를 더 붙이는 대신 모일 수밖에 없는 맵으로 바꿨더니 새로 짠 코드보다 지운 코드가 많았다.", link: "bow-harbor-d46.notion.site/42416e98dfd381bb929fdb32acaacf27" },
+    { date: "2026.10.14", title: "담당 교체 때 생긴 갈등", sec: "팀 프로젝트", tag: "트러블슈팅", sum: "인수인계 없이 담당이 바뀌며 생긴 감정싸움을 중재하고 인수인계 규칙을 만들었습니다.", excerpt: "역할을 바꿔 주는 건 한마디로 끝나지만 그 사이를 이어 주는 건 생각보다 많은 손이 간다.", link: "bow-harbor-d46.notion.site/3fb16e98dfd38188ad6ac7ddd976b7dc" },
+    { date: "2026.10.06", title: "팀 AI 개발 환경 만들기", sec: "팀 프로젝트", tag: "학습", sum: "기획자 5명이 각자 Claude Code로 구현하는 팀에서 기획서를 지시서로 쓰고 문서마다 둘 곳을 정했습니다.", excerpt: "개발자한테 넘기든 AI한테 넘기든 받는 쪽이 따로 판단할 게 남지 않게 써야 한다는 건 똑같았다.", link: "bow-harbor-d46.notion.site/3fb16e98dfd3811cafd5f185a659a579" },
+    { date: "2026.10.21", title: "디아블로 4 '행운의 적중' 시스템 분석", sec: "기획 스터디", tag: "학습", sum: "확률이 두 번 곱해지는 판정 방식과 발동 빈도를 계산해 보고 툴팁 개선안을 그렸습니다.", excerpt: "툴팁 숫자가 최종 확률이 아니라는 것 정도는 게임이 먼저 알려 줘야 한다.", link: "bow-harbor-d46.notion.site/3ff16e98dfd381dfaad1ec4f711187b0" },
+    { date: "2026.10.09", title: "실제 게임 데이터로 방어력 공식 역산", sec: "기획 스터디", tag: "학습", sum: "'도깨비의 세계'에서 방어력을 바꿔 가며 직접 맞아 보고 비율형 공식을 찾았습니다.", excerpt: "데이터 4개로 나온 공식은 가설이었고 다른 몹으로 다시 맞아 본 뒤에야 공식이 됐다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381f19f51e0e1a163022b" },
+    { date: "2026.05.04", title: "디벨로켓 게임 기획 38기 코스워크 개요", sec: "디벨로켓 코스워크", tag: "학습", sum: "레벨, 퀘스트, 데이터 테이블, 역기획, 컷신 분석 과제를 실제 게임을 예로 삼아 만들었습니다.", excerpt: "하나를 설계해도 다른 시스템과 어디서 맞물리는지부터 보게 됐다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" }
+  ]
+};
+// ===== 도구 로고 맞춤값 (r36) =====  내용이 아니라 디자인 값이다. 포트폴리오와 이력서가 같이 읽는다.
+// 로고 파일마다 여백이 달라서, 보이는 그림이 칸 가운데에 같은 높이(4.4rem)로 오게 잰 값이다.
+// w·h: 로고 칸(4.4rem)에 대한 이미지 크기 배수, dx: 가로 보정(로고 칸 폭에 대한 비율), r: 모서리 둥글기(rem). 로고를 바꾸면 tools/tool_fit.js로 다시 잰다
+const TOOL_FIT = {
+  "tools/claude.png": { w: 1.182 }, "tools/unity.png": { w: .886, h: 1 }, "tools/unreal.png": { w: 1.227 },
+  "tools/blender.png": { w: 1.182, dx: .0064 }, "tools/powerpoint.png": { w: 1.195, dx: .0143 }, "tools/excel.png": { w: 1.252, dx: .0391 }, "tools/msoffice.png": { w: 1.192, dx: .0124 }, "tools/google.png": { w: 1.378, dx: -0.0008 },
+  "tools/notion.svg": { w: 1 }, "tools/figma.svg": { w: 1.693, h: 2.118 }, "tools/jira.png": { w: 1 }, "tools/confluence.png": { w: 1, r: 1 }, "tools/git.png": { w: 1 }
+};
+// ===== 기획 문서 느낌의 그림 =====  kind: flow | curve | map | table | wire.  fg 선 색, bg 바탕색, ac 강조색
+function docArt(kind, fg = "#1a1a1a", bg = "#f3f3f0", ac = "#ff4a1c") {
+  const L = `stroke="${fg}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"`, F = `fill="${fg}"`;
+  const g = {
+    flow: `<g ${L}><rect x="14" y="40" width="34" height="20" rx="4"/><path d="M48 50h14"/><path d="M80 34l18 16-18 16-18-16z"/><path d="M98 50h14"/><rect x="112" y="40" width="34" height="20" rx="4" fill="${ac}" stroke="${ac}"/><path d="M80 34V22h49v18"/><path d="M80 66v12H31V60"/></g><g ${F}><circle cx="62" cy="50" r="2"/><circle cx="112" cy="50" r="2"/><circle cx="129" cy="40" r="2"/><circle cx="31" cy="60" r="2"/></g>`,
+    curve: `<g ${L} opacity=".35">${[25, 45, 65].map(y => `<path d="M18 ${y}h128"/>`).join("")}</g><g ${L}><path d="M18 14v72h128"/><path d="M18 80c30-2 40-18 58-38s34-24 68-26" stroke="${ac}" stroke-width="3"/><path d="M18 84c40-4 70-10 126-40" stroke-dasharray="4 5"/></g><circle cx="76" cy="42" r="4.5" fill="${ac}"/><circle cx="144" cy="16" r="4.5" fill="${ac}"/>`,
+    map: `<g ${L}>${[[14, 70, 30], [52, 56, 22], [82, 70, 18], [108, 44, 38], [60, 28, 34], [14, 30, 26]].map(([x, y, w]) => `<path d="M${x} ${y}h${w}"/>`).join("")}<path d="M22 70V58M62 56V40M118 44V30" stroke-dasharray="2 4"/></g><g ${F}>${[[30, 64], [92, 64], [128, 38], [78, 22]].map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="6"/>`).join("")}</g><path d="M26 24l6 6-6 6-6-6z" fill="${ac}"/><circle cx="20" cy="84" r="4" fill="none" stroke="${ac}" stroke-width="2.4"/><path d="M14 90h132" stroke="${fg}" stroke-width="3"/>`,
+    table: `<rect x="14" y="16" width="132" height="14" fill="${fg}"/><g ${L} stroke-width="1.2">${[30, 44, 58, 72, 86].map(y => `<path d="M14 ${y}h132"/>`).join("")}${[14, 58, 90, 118, 146].map(x => `<path d="M${x} 16v70"/>`).join("")}</g><rect x="90" y="44" width="28" height="14" fill="${ac}"/><g ${F} opacity=".55">${[[20, 36, 24], [20, 50, 30], [20, 64, 18], [20, 78, 26], [64, 36, 14], [64, 64, 18], [124, 50, 12], [124, 78, 16], [96, 36, 10], [96, 78, 14]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="3"/>`).join("")}</g>`,
+    wire: `<g ${L}><rect x="14" y="14" width="132" height="72" rx="5"/><path d="M14 28h132"/><rect x="22" y="36" width="48" height="42" rx="3"/><path d="M22 36l48 42M70 36L22 78" opacity=".35"/><rect x="78" y="36" width="60" height="9" rx="2"/><path d="M78 53h50M78 60h38"/></g><rect x="78" y="67" width="34" height="11" rx="5.5" fill="${ac}"/><g ${F}><circle cx="21" cy="21" r="1.8"/><circle cx="27" cy="21" r="1.8"/><circle cx="33" cy="21" r="1.8"/></g>`
+  }[kind] || "";
+  return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="display:block;width:100%;height:100%;background:${bg}">${g}</svg>`;
+}
+</script>
+<style>
+@font-face { font-family: "Pretendard"; src: url("PretendardVariable.woff2") format("woff2-variations"); font-weight: 45 920; font-display: swap; }
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #1d2240; --text: #343a55; --dim: #6a7089; --rule: #e2e5ed; --line: rgba(29,34,64,.13);
+  --kr: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #f4f5f8; color: var(--ink); font-family: var(--kr); -webkit-font-smoothing: antialiased; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+/* ----- 위 막대: 포트폴리오 위 막대와 같은 결 ----- */
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; padding: 0 clamp(12px, 3vw, 32px); background: rgba(255,255,255,.9); backdrop-filter: blur(8px); box-shadow: 0 1px 0 var(--line); }
+.bar .l { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.bar .t { font-size: 15px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.bar em { font-style: normal; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: #fdf0cf; color: #7a5600; line-height: 1; }
+.ib { width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(29,34,64,.18); cursor: pointer; transition: box-shadow .15s, background .15s; }
+.ib:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.ib:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ib svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.desk { padding: 28px 16px 56px; display: flex; justify-content: center; overflow-x: clip; }
+.fit { width: 210mm; transform-origin: top center; }
+
+/* ----- 종이: 왼쪽 이름 칸 + 오른쪽 내용 칸, 하나의 격자 ----- */
+.paper { --lab: 27mm; --gap: 6mm; width: 210mm; height: 297mm; background: #fff; position: relative; overflow: hidden; padding: 15mm 17mm 11mm; display: flex; flex-direction: column; font-size: 8.9pt; line-height: 1.5; color: var(--text);
+  box-shadow: 0 0 0 1px rgba(29,34,64,.06), 0 30px 60px -30px rgba(29,34,64,.28), 0 6px 14px -8px rgba(29,34,64,.08); }
+.row { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); column-gap: var(--gap); padding: calc(var(--pt, 3.9mm) + var(--x, .4mm)) 0 calc(var(--pb, 3.3mm) + var(--x, .4mm)); border-top: 1px solid var(--rule); }
+.row > h2, .sub { font-size: 9.6pt; font-weight: 800; color: var(--ink); line-height: 1.5; letter-spacing: -.02em; }
+.num { font-variant-numeric: tabular-nums; }
+.head + .row { border-top-color: var(--ink); }
+/* 줄마다 위·아래 잉크 여백을 같게 (첫 줄 글자 크기와 마지막 줄 내림 획 차이 보정) */
+[data-k="소개"] { --pt: 3.66mm; --pb: 3.54mm; } [data-k="도구"] { --pt: 3.78mm; --pb: 3.42mm; } [data-k="학력"] { --pt: 3.78mm; --pb: 3.42mm; }
+[data-k="프로젝트"] { --pt: 3.52mm; --pb: 3.38mm; } [data-k="역량"] { --pt: 3.87mm; --pb: 3.33mm; } .head + .row > h2 { padding-top: .5mm; }
+
+/* 머리 */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8mm; align-items: end; padding-bottom: 4.5mm; }
+.role { font-size: 9pt; font-weight: 600; color: var(--dim); letter-spacing: .01em; }
+.name { display: flex; align-items: baseline; gap: 3.4mm; margin-top: 2.2mm; }
+.name b { font-size: 30pt; font-weight: 750; line-height: 1; letter-spacing: -.045em; color: var(--ink); }
+.name span { font-size: 7.6pt; font-weight: 700; letter-spacing: .22em; color: var(--dim); }
+.kw { display: flex; flex-wrap: wrap; align-items: center; margin-top: 4.1mm; font-size: 8.6pt; font-weight: 650; line-height: 1; }
+.kw li { display: block; text-box: trim-both cap alphabetic; padding: .45mm 0; }
+.kw li + li { margin-left: 2.6mm; padding-left: 2.6mm; border-left: 1px solid var(--rule); }
+.kw li:nth-child(1) { color: #c13f25; } .kw li:nth-child(2) { color: #2c47b0; } .kw li:nth-child(3) { color: #157352; } .kw li:nth-child(4) { color: #8a5d00; }
+.side { display: flex; align-items: end; gap: 6mm; }
+.contact { display: grid; grid-template-columns: auto auto; gap: 1.2mm 3mm; font-size: 8.4pt; }
+.contact div { display: contents; }
+.contact dt { color: var(--dim); font-weight: 600; }
+.contact dd { margin: 0; color: var(--ink); font-weight: 650; }
+.photo { width: 25mm; aspect-ratio: 3 / 4; border-radius: 1.6mm; background: #f4f6fb; box-shadow: inset 0 0 0 1px var(--rule); display: grid; place-items: center; align-content: center; gap: 1.4mm; overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo { position: relative; } .photo:has(img)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(29,34,64,.18); pointer-events: none; }
+.photo svg { width: 34%; fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; }
+.photo em { font-style: normal; font-size: 6.4pt; font-weight: 600; color: var(--dim); }
+
+/* 소개 */
+.tag { font-size: 12pt; font-weight: 700; line-height: 1.4; letter-spacing: -.03em; color: var(--ink); }
+.intro { margin-top: 1.2mm; }
+
+/* 경력 · 학력 · 수상: 내용 | 기간 */
+.ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4mm; }
+.ln + .ln { margin-top: 2.6mm; }
+.ln b { font-size: 9.6pt; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+.ln i { font-style: normal; font-weight: 600; color: var(--dim); margin-left: 1.8mm; font-size: 8.4pt; }
+.ln .tm { font-size: 8.2pt; font-weight: 600; color: var(--dim); white-space: nowrap; text-align: right; }
+.ln p { grid-column: 1 / -1; margin-top: .4mm; }
+.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); }
+.two .ln + .ln { margin-top: 0; }
+.three { display: grid; grid-template-columns: 1.25fr 1fr 1fr; column-gap: var(--gap); } .three > .ln + .ln { margin-top: 0; } .three > .ln:not(:first-child), .three > .ln { padding-left: var(--gap); border-left: 1px solid var(--rule); } .three > div:first-child { padding-left: 0; border: 0; }
+.grp { display: block; } .aws .ln + .ln { margin-top: 1.2mm; } .sr { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); column-gap: var(--gap); } .sr + .sr { margin-top: 2.2mm; }
+.sr > h2 { font-size: 9.6pt; font-weight: 800; color: var(--ink); line-height: 1.5; letter-spacing: -.02em; }
+
+/* 프로젝트 */
+/* 프로젝트: 한 장의 표 — 제목 | 역할 | 인원 | 도구 | 연도, 아래 줄에 한 줄 소개 */
+.pj li { display: grid; grid-template-columns: 6mm minmax(0, 1fr) 8mm 19mm 9mm 23mm 9mm; column-gap: 2.6mm; align-items: baseline; font-size: 8.3pt; color: var(--text); }
+.pj li + li { margin-top: 2.6mm; padding-top: 2.6mm; border-top: 1px solid var(--rule); }
+.pj li.hd + li { border-top-color: rgba(29,34,64,.4); }
+.pj .hd { font-size: 7.4pt; font-weight: 600; color: var(--dim); padding-top: 1.06mm; padding-bottom: 1.2mm; }
+.pj .n { font-size: 8.2pt; font-weight: 700; color: var(--dim); }
+.pj .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pj b { font-size: 9.6pt; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+.pj i { font-style: normal; font-weight: 600; color: var(--dim); margin-left: 1.8mm; font-size: 8.3pt; }
+.pj .yr, .pj .hd span:last-child { text-align: right; }
+.pj .sm { grid-column: 2 / -1; margin-top: .4mm; font-size: 8.9pt; }
+
+/* 역량 */
+.sk { display: grid; grid-template-columns: minmax(0, 1fr) 67.8mm; gap: 2.6mm 2.6mm; }
+.sk b { display: block; font-size: 9.2pt; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+.tw { display: flex; gap: 4mm; margin-top: 3mm; align-items: baseline; } .tw > span { font-size: 9.2pt; font-weight: 700; color: var(--ink); }
+.tl { display: flex; flex-wrap: wrap; font-weight: 650; color: var(--ink); }
+.tl li + li::before { content: "·"; color: var(--dim); margin: 0 2mm; font-weight: 500; }
+/* 도구 로고 줄 (r36): shared.js에 toolIcons가 있으면 글자 대신 작은 로고를 한 줄로. 줄 높이(1.5em)는 글자 줄과 같아 A4 한 장이 유지된다. 이름은 title·alt에 남는다 */
+.tl.ic { flex-wrap: nowrap; align-items: center; gap: 2.8mm; height: 1.5em; }
+.tl.ic li { --b: 4.2mm; position: relative; flex: none; width: var(--b); height: var(--b); }
+.tl.ic li.tx { width: auto; height: auto; }
+.tl.ic li + li::before { content: none; }
+.tl.ic img { position: absolute; left: 50%; top: 50%; width: calc(var(--b) * var(--w, 1)); height: calc(var(--b) * var(--h, 1)); max-width: none; translate: calc(-50% + var(--b) * var(--dx, 0)) -50%; }
+
+/* 바닥 */
+.grow { flex: 1; }
+.foot { display: flex; justify-content: space-between; gap: 6mm; padding-top: 3mm; border-top: 1px solid var(--rule); font-size: 7.8pt; color: var(--dim); font-weight: 500; }
+.foot { align-items: center; }
+.contact a { color: inherit; text-decoration: none; }
+/* 포트폴리오로 가는 단추: PDF에서도 누르면 열린다 */
+.pf { display: inline-flex; align-items: center; gap: 2mm; height: 7.4mm; padding: 0 3mm 0 3.6mm; border-radius: 3.7mm; background: #fff; box-shadow: inset 0 0 0 1px rgba(29,34,64,.18); color: var(--ink); text-decoration: none; }
+.pf .ar { width: 3.6mm; height: 3.6mm; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pf:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.pf b { font-size: 8.2pt; font-weight: 700; line-height: 1; text-box: trim-both cap alphabetic; } 
+.pf em { font-style: normal; font-size: 7.8pt; font-weight: 500; color: var(--dim); }
+.go { position: relative; display: inline-block; width: 4.2mm; height: 4.2mm; margin-left: 1.6mm; vertical-align: -.92mm; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px rgba(29,34,64,.18); color: var(--ink); text-decoration: none; }
+.go svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.gc { align-self: start; padding-top: .45mm; } .gc .go { margin-left: 0; display: block; }
+.go:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+
+@media (max-width: 600px) { .bar .t { display: none; } }
+@media print {
+  body { background: #fff; }
+  .bar { display: none; }
+  .desk { padding: 0; display: block; }
+  .fit { transform: none !important; height: auto !important; }
+  .paper { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="이력서 도구">
+  <div class="l">
+    <button class="ib" id="back" type="button" aria-label="포트폴리오로" title="포트폴리오로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <span class="t" id="tt">이력서</span><em id="smp" hidden>예시 내용입니다</em>
+  </div>
+  <button class="ib" id="pr" type="button" aria-label="PDF로 저장" title="PDF로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v10M7.8 10.5l4.2 4.2 4.2-4.2M5.5 19.5h13"/></svg></button>
+</div>
+<div class="desk"><div class="fit" id="fit"><article class="paper" id="paper" aria-label="이력서"></article></div></div>
+<script>
+(() => {
+  const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ME = DATA.me, R = DATA.resume, P = DATA.projects.slice(0, DATA.resumeProjects || 5),   // 이력서에 넣을 프로젝트 수 (shared.js의 resumeProjects, 없으면 5. 6으로 늘리면 A4 한 장 간격을 다시 맞춰야 한다)
+    K = DATA.skills;
+  const link = l => (ME.links.find(x => x.label === l) || {}).value || "";
+  const row = (ko, inner, link = "") => `<section class="row" data-k="${ko}"><h2>${ko}${link}</h2><div>${inner}</div></section>`;
+  const url = v => /^https?:/.test(v) ? v : "https://" + v;
+  const NX = `<path d="M4.5 12h14.5M13.5 6.5L19 12l-5.5 5.5" transform="translate(.25 0)"/>`;
+  const AR = `<svg viewBox="-5.5 -5.5 35 35" aria-hidden="true">${NX}</svg>`, AR2 = `<svg class="ar" viewBox="0 0 24 24" aria-hidden="true">${NX}</svg>`;
+  const go = (hash, name) => ME.site ? `<a class="go" href="${h(url(ME.site))}#${hash}" target="_blank" rel="noopener" aria-label="포트폴리오에서 ${h(name)} 보기" title="포트폴리오에서 보기">${AR}</a>` : "";
+  const two = n => String(n).padStart(2, "0");
+  const photo = ME.photo ? `<img src="${h(ME.photo)}" alt="">` : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7"/><path d="M6 37c1.5-8 7-12 14-12s12.5 4 14 12"/></svg><em>증명사진 3:4</em>`;
+  document.title = `${ME.name} 이력서`;
+  document.getElementById("tt").textContent = `${ME.name} 이력서`;
+  if (DATA.sample) document.getElementById("smp").hidden = false;
+  const ed = R.education.map(x => `<div class="ln"><span><b>${h(x.org)}</b><i>${h(x.role)}</i></span><span class="tm num">${h(x.term || "")}</span>${x.desc ? `<p>${h(x.desc)}</p>` : ""}</div>`).join("");
+  document.getElementById("paper").innerHTML = `
+    <header class="head">
+      <div><p class="role">${h(ME.jobEn || ME.job)}</p>
+        <h1 class="name"><b>${h(ME.name)}</b><span>${h(String(ME.en).toUpperCase())}</span></h1>${DATA.resumeKeywords === false ? "" : `
+        <ul class="kw">${K.groups.map(g => `<li>${h(g.short || g.name)}</li>`).join("")}</ul>`}</div>
+      <div class="side"><dl class="contact">${ME.links.filter(l => l.label !== "이력서 PDF").flatMap(l => l.label === "이메일" && ME.phone ? [l, { label: "연락처", value: ME.phone, tel: 1 }] : [l]).map(l => `<div><dt>${h(l.label)}</dt><dd>${l.tel ? h(l.value) : `<a href="${h(/@/.test(l.value) ? "mailto:" + l.value : url(l.value))}" target="_blank" rel="noopener">${h(l.text || l.value)}</a>`}</dd></div>`).join("")}</dl>
+        <div class="photo">${photo}</div></div>
+    </header>
+    ${row("소개", `<p class="tag">${h(ME.tagline)}</p><p class="intro">${h(ME.intro).replace(/\|/g, " ").replace(/\n/g, "<br>")}</p>`, go("resume/0", "프로필"))}
+    <section class="row grp" data-k="학력"><div class="sr"><h2>학력</h2><div>${ed}</div></div><div class="sr"><h2>병역</h2><div><div class="ln"><span><b>${h(R.military || "병역 한 줄")}</b></span></div></div></div><div class="sr"><h2>수상${go("resume/0", "수상")}</h2><div class="aws">${R.awards.map(x => `<div class="ln"><span><b>${h(x.org)}</b><i>${h(x.role)}</i></span><span class="tm num">${h(x.term)}</span>${x.desc ? `<p>${h(x.desc)}</p>` : ""}</div>`).join("")}</div></div></section>
+    ${row("경험", R.experience.map(x => `<div class="ln"><span><b>${h(x.org)}</b><i>${h(x.role)}</i></span><span class="tm num">${h(x.term)}</span><p>${h(x.desc)}</p></div>`).join(""), go("resume/0", "경험"))}
+    ${row("프로젝트", `<ol class="pj"><li class="hd" aria-hidden="true"><span></span><span></span><span></span><span>역할</span><span>인원</span><span>도구</span><span>연도</span></li>${P.map((p, i) => `<li><span class="n num">${two(i + 1)}</span><span class="tt"><b>${h(p.title)}</b><i>${h(p.genre)}</i></span><span class="gc">${go(`portfolio/${1 + 2 * i}`, p.title)}</span><span>${h(p.role)}</span><span>${h(p.team)}</span><span>${h(p.tools)}</span><span class="num yr">${h(p.period)}</span><p class="sm">${h(p.summary)}</p></li>`).join("")}</ol>`)}
+    ${row("역량", `<ul class="sk">${K.groups.map(g => `<li><b>${h(g.name)}</b>${h(g.desc)}</li>`).join("")}</ul>`, go("skills/0", "보유역량"))}
+    ${row("도구", K.toolIcons ? `<ul class="tl ic">${K.tools.map(t => { const f = K.toolIcons[t], o = f && TOOL_FIT[f] || {}; return f ? `<li title="${h(t)}"><img src="img/${h(f)}" alt="${h(t)}" style="--w:${o.w || 1};--h:${o.h || o.w || 1};--dx:${o.dx || 0}${o.r ? ";border-radius:" + (o.r / 4.4 * 4.2).toFixed(2) + "mm" : ""}"></li>` : `<li class="tx">${h(t)}</li>`; }).join("")}</ul>` : `<ul class="tl">${K.tools.slice(0, DATA.resumeTools || K.tools.length).map(t => `<li>${h(t)}</li>`).join("")}</ul>`)}
+    <div class="grow"></div>
+    <footer class="foot"><span>자세한 내용은 포트폴리오를 참고해 주세요.</span>${ME.site ? `<a class="pf" href="${h(url(ME.site))}" target="_blank" rel="noopener"><b>포트폴리오 보기</b>${AR2}</a>` : ""}</footer>`;
+
+  // 화면 폭에 맞춰 종이를 줄여 보여 준다 (인쇄는 원래 크기)
+  const fit = document.getElementById("fit"), paper = document.getElementById("paper");
+  const scale = () => { const w = paper.offsetWidth, s = Math.min(1, (innerWidth - 32) / w); fit.style.transform = `scale(${s})`; fit.style.height = (paper.offsetHeight * s) + "px"; };
+  addEventListener("resize", scale); scale();
+  document.getElementById("pr").addEventListener("click", () => print());
+  document.getElementById("back").addEventListener("click", () => { if (history.length > 1 && document.referrer) history.back(); else if (window.opener) window.close(); else location.href = "./"; });
+})();
+</script>
+</body>
+</html>
