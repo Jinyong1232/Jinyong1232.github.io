@@ -1918,6 +1918,8 @@ button.hc:hover:not(.lift) { will-change: auto; }
   .wk.wkf li.ft a { padding-top: 1.2rem; padding-bottom: 1rem; gap: .5rem; } .wk.wkf li.ft b { font-size: 2.1rem; }
 }
 .wk .wd { text-wrap: pretty; } .pfW .sum, .pfW .res p { text-wrap: balance; }
+/* r94 휴대폰: 경력 설명이 길어져 두 줄에서 잘리던 것을 세 줄까지 보이게 한다 */
+@media (max-width: 900px) { .rsH .ds { -webkit-line-clamp: 3; } }
 
 </style>
 <div class="app" id="app">
@@ -1955,7 +1957,7 @@ const DATA = {
   ],
   resume: {
     experience: [
-      { term: "2023 ~ 2025", months: "~ 2025", org: "수학 학원", role: "수학 강사", desc: "게임 기획 전 경력입니다. 수치를 다루고 설명하는 일을 했습니다." }
+      { term: "2023 ~ 2025", months: "~ 2025", org: "수학 학원", role: "수학 강사", desc: "중고등학생에게 수학을 가르쳤습니다. 이 일을 하며 상대에게 맞춰 설명하고 소통하는 힘을 길렀습니다." }
     ],
     education: [{ term: "2022 졸업", org: "서울과학기술대학교", role: "전자IT미디어공학과", desc: "" }],
     awards: [
@@ -2529,7 +2531,7 @@ function rsHome() {
   const aw = R.awards.map(x => `<li class="awc">${SEAL}<span><span class="ay">${h(x.term)}</span><b>${h(x.org)}</b>${x.desc ? `<span class="ds">${h(x.desc)}</span>` : ""}</span><em class="pz">${h(x.role)}</em></li>`).join("");
   return `<div class="pg rsH in">
     <aside class="me" style="--k:0"><div class="idr"><div class="photo">${PHOTO()}</div>
-        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=188" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
+        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=189" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
         <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
         <a class="ib" href="mailto:${h(mail)}" data-tip="메일 보내기" aria-label="메일 보내기">${IC.mail}</a></div></div></div>
       <p class="tg">${h(ME.tagline)}</p><p class="intro">${h(ME.intro).replace(/[|\n]/g, "<br>")}</p>
@@ -2691,7 +2693,7 @@ $("#bn").textContent = ME.name; $("#bj").textContent = ME.job; $("#bs").hidden =
 $("#nav").innerHTML = S.map(s => `<button data-go="${s.id}" data-t="${s.id}">${si(s.id)}<span>${h(s.ko)}</span></button>`).join("");
 function homeHTML() {
   const tag = h(ME.tagline);
-  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=188" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
+  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=189" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
       <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
       <button class="ib" data-copy="${h(linkOf("이메일"))}" data-tip="이메일 주소 복사" aria-label="이메일 복사">${IC.mail}</button></div>`;
   const top = SK === "b" ? `<header class="hero">
