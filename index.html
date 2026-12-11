@@ -4,6 +4,7 @@
 <meta property="og:title" content="김진용 포트폴리오">
 <meta property="og:description" content="감정이 재미가 되는 순간을 설계합니다.">
 <meta property="og:type" content="website">
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* ===== 카드 덱 v2 =====
@@ -1921,6 +1922,52 @@ button.hc:hover:not(.lift) { will-change: auto; }
 /* r94 휴대폰: 경력 설명이 길어져 두 줄에서 잘리던 것을 세 줄까지 보이게 한다 */
 @media (max-width: 900px) { .tc .tx .ds, .rsH .tc .tx .ds { -webkit-line-clamp: 3; max-height: none; } }
 
+/* ===== r95 첫 화면 카드를 누르는 순간 화면이 툭 바뀌던 것
+   1) 누르는 순간 카드에 따로 그리는 층(will-change)이 생겨 글자가 한 번 다시 그려졌다. 만들지 않는다.
+   2) 카드 위에 겹쳐 날아가는 사본이 카드와 다르게 생겼던 것은 app.js에서 맞춘다 (미리보기 면일 때 그림을 넣지 않고, 번호·영문 이름표를 카드의 자리와 크기에서 출발시킨다). ===== */
+button.hc.lift, .home.leave button.hc { will-change: auto; }
+/* 3) 카드를 누르면 위의 명찰, 한 줄 소개, 버튼이 사라지면서 위로 1rem씩 튀어 올라가던 것(명찰 안의 것은 겹쳐서 2rem): 움직이지 않고 제자리에서 옅어지기만 한다. 돌아올 때도 같다 */
+.home.leave .hero, .home.leave .tag, .home.leave .links { translate: none; }
+
+/* r96: 넓은 칸에서 그림 전체를 보여 주는 옵션 (whole). 귀결 관문 배치도 */
+@media (min-width: 901px) { .pfV2 .sh2 figure.wd.wh .plate.img img { width: calc(100% - 1.6rem); height: calc(100% - 2rem); object-fit: cover; object-position: left top; } }
+
+/* r97: 2장 좌우 나눔 (vis.split). 왼쪽 큰 칸 하나, 오른쪽 위아래 두 칸. 귀결 */
+@media (min-width: 901px) {
+  .pfV2 .vsp { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 2.8rem; }
+  .pfV2 .vsp .vcol { min-height: 0; display: flex; flex-direction: column; gap: 1.4rem; }
+  .pfV2 .sh2 figure.wd.vt { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .pfV2 .sh2 figure.wd.vt figcaption { padding: 2.4rem 2.6rem 1.6rem; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.4rem; row-gap: .4rem; align-items: center; }
+  .pfV2 .sh2 figure.wd.vt figcaption .dk { grid-row: span 2; }
+  .pfV2 .sh2 figure.wd.vt .plate.img img { inset: 0 0 0 2.6rem; width: calc(100% - 2.6rem); height: 100%; object-fit: cover; object-position: left top; border-radius: 1rem 0 0 0; }
+}
+@media (max-width: 900px) { .pfV2 .vsp .vcol .vr, .pfV2 .vsp .vcol { margin-top: 1rem; } }
+
+/* ===== r98 카드를 누르면 나머지 카드가 한순간에 툭 내려앉은 뒤에 옅어지던 것 (r84에서 생긴 문제)
+   r84에서 카드를 옮기는 방법을 translate에서 자리(top)로 바꿨는데, "나머지 카드가 내려앉는" 규칙은 translate로 남아 있어 움직임 없이 한 번에 내려갔다.
+   같은 거리(8em)를 top으로 옮겨 원래대로 부드럽게 내려앉으며 옅어지게 한다. 돌아올 때도 같다 ===== */
+.home.leave .hc:not(.lift) { translate: none; top: round(8em, var(--dq, 1px)); transition-duration: .22s; }
+@media (prefers-reduced-motion: reduce) { .home.leave .hc:not(.lift) { top: 0; } }
+
+/* r102 크게 보기: 닫힐 때도 짧게 옅어진다 (열릴 때 .18s 보다 짧게) */
+.zv.out { pointer-events: none; animation: zvOut .13s ease-in forwards; }
+.zv.out .zw, .zv.out figure { animation: none; }
+@keyframes zvOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .zv.out { animation: none; opacity: 0; } }
+
+/* ===== r103 모바일 첫 화면: 뒤에 붙은 PC용 규칙(--ch)에 덮여 카드가 점처럼 작아지던 것, 이름 밑 낱말이 두 줄로 겹치던 것 ===== */
+@media (max-width: 860px) {
+  .home { --ch: calc((100vw - 10rem) / 2 / .72); row-gap: 3rem; padding-top: 2rem; padding-bottom: 4rem; align-content: start; }
+  .kw { row-gap: 1.1rem; }
+}
+
+/* ===== r104 전체 점검에서 고친 것
+   1) 보유역량: 화면이 좁으면(1500px 이하) 첫 칸만 단추가 두 줄로 넘어가 네 칸의 아랫줄이 어긋났다 → 좁을 때는 네 칸 모두 이름표를 윗줄로 올린다
+   2) 프로젝트 목록: 귀결과 히어로 랜덤 디펜스 카드 그림에서 제목 글자가 위로 잘렸다 → 그림을 위쪽 기준으로 맞춘다 ===== */
+@media (min-width: 901px) and (max-width: 1500px) { .skA .sk .pf { align-items: flex-start; } .skA .sk .pfl { width: 100%; margin: 0 0 .2rem; } }
+.pfA .pcv[data-open="3"] .plate img { object-position: 50% 14% !important; }
+.pfA .pcv[data-open="4"] .plate img { object-position: 50% 0% !important; }
+
 </style>
 <div class="app" id="app">
   <header class="bar">
@@ -2072,7 +2119,7 @@ const DATA = {
     { id: "maple", title: "몬스터파크 제안서", genre: "메이플키우기 콘텐츠", role: "콘텐츠 기획", period: "2026", months: "08", team: "개인", tools: "PowerPoint", kind: "table", img: "p_maple.jpg",
       periodFull: "2026.08", teamFull: "개인", toolsFull: "PowerPoint, Notion",
       summary: "메이플스토리 본편 콘텐츠를 메이플키우기에 맞게 재해석했습니다.",
-      tasks: [{ t: "주간 콘텐츠로 전환", v: "신규 주간 콘텐츠 컨셉 제안", s: "기존 일일 경험치 던전과 겹쳐 방향을 바꿨습니다.", d: "일일로 설계하면 기존 경험치 던전과 겹쳐서 주간 콘텐츠로 방향을 바꿨습니다." }, { t: "실측값으로 보상 역산", v: "콘텐츠 구조 및 레벨 구간별 보상 설계", s: "제 계정의 경험치 던전 실측값에서 역산했습니다.", d: "제 계정의 경험치 던전 실측값을 기준으로 보상을 역산했습니다." }, { t: "6스테이지 구조", v: "콘텐츠 BM 연결 확장 및 설계", s: "신규 아트 없이 챕터 맵과 몬스터를 재구성했습니다.", d: "신규 아트 없이 챕터 맵과 몬스터를 재구성해 6스테이지 구조로 설계했습니다." }, { t: "소모 가속 방지", v: "콘텐츠 소모 속도 조절 설계", s: "소모 가속을 막는 장치를 3중으로 두었습니다.", d: "소모 가속을 막는 장치를 3중으로 두었습니다." }],
+      tasks: [{ t: "주간 콘텐츠로 전환", v: "신규 주간 콘텐츠 컨셉 제안", s: "기존 일일 경험치 던전과 겹쳐 방향을 바꿨습니다.", d: "일일로 설계하면 기존 경험치 던전과 겹쳐서 주간 콘텐츠로 방향을 바꿨습니다." }, { t: "실측값으로 보상 역산", v: "콘텐츠 구조 및 레벨 구간별 보상 설계", s: "제 계정의 경험치 던전 실측값에서 역산했습니다.", d: "제 계정의 경험치 던전 실측값을 기준으로 보상을 역산했습니다." }, { t: "6스테이지 구조", v: "콘텐츠와 BM 연결 설계", s: "신규 아트 없이 챕터 맵과 몬스터를 재구성했습니다.", d: "신규 아트 없이 챕터 맵과 몬스터를 재구성해 6스테이지 구조로 설계했습니다." }, { t: "소모 가속 방지", v: "콘텐츠 소모 속도 조절 설계", s: "소모 가속을 막는 장치를 3중으로 두었습니다.", d: "소모 가속을 막는 장치를 3중으로 두었습니다." }],
       story: { problem: "메이플키우기 콘텐츠를 주기와 보상으로 나눠 보면 '주간 × 경험치' 칸이 비어 있었습니다. 원작처럼 일일 콘텐츠로 설계했더니 기존 일일 경험치 던전과 역할이 겹쳤습니다.",
         decision: "주간 콘텐츠로 방향을 바꾸고 제 계정(Lv.105, 28챕터)의 경험치 던전 실측값으로 레벨 구간별 보상을 역산했습니다. 너무 빨리 소모될 수 있다는 우려에는 통제 장치 세 가지를 넣었습니다.",
         result: "역기획, 신규 설계, BM을 22페이지 제안서로 정리했습니다. 실측값에서 역산한 수치라 근거를 설명할 수 있습니다." },
@@ -2102,12 +2149,15 @@ const DATA = {
     { id: "gwigyeol", title: "귀결: 혼의 기억", genre: "3D 퍼즐 전투 어드벤처", role: "시스템, 레벨", period: "2025", months: "04 ~ 10", team: "7명", tools: "UE5", kind: "map", img: "p_gwigyeol.jpg",
       periodFull: "2025.04 ~ 10", teamFull: "7명 (기획 2)", toolsFull: "Unreal Engine 5",
       summary: "7인 팀 프로젝트에서 시스템과 레벨 기획을 맡았습니다.",
-      tasks: [{ t: "구체적인 기획서", v: "시스템 기획서 작성", s: "동작, 속도, 모션, 이펙트까지 적었습니다.", d: "동작, 속도, 모션, 이펙트까지 적어 개발과 아트가 같은 결과물을 떠올리게 했습니다." }, { t: "1관문 레벨", v: "1 ~ 3관문 레벨 프로토타입 구성", s: "100m 복도에 함정과 몹 스폰 위치까지 그렸습니다.", d: "100m 복도에 함정과 몹 스폰, 기억조각 위치까지 그려서 넘겼습니다." }, { t: "밸런스 조정", v: "게임 난이도 Q/A", s: "빌드 테스트를 하며 무기와 성장 수치를 고쳤습니다.", d: "마지막 한 달 동안 빌드 테스트를 하며 활 우클릭 피해를 50에서 35로 낮추는 등 수치를 고쳤습니다." }, { t: "대사와 안내 문구", v: "튜토리얼 설계", s: "2관문 NPC 대사와 화면 안내 문구를 썼습니다.", d: "2관문 NPC 대사와 화면 안내 문구를 썼습니다." }],
+      tasks: [{ t: "구체적인 기획서", v: "시스템 기획서 작성", s: "동작, 속도, 모션, 이펙트까지 적었습니다.", d: "동작, 속도, 모션, 이펙트까지 적어 개발과 아트가 같은 결과물을 떠올리게 했습니다." }, { t: "1관문 레벨", v: "1 ~ 3관문 레벨 프로토타입 구성", s: "100m 복도에 함정과 몹 스폰 위치까지 그렸습니다.", d: "100m 복도에 함정과 몹 스폰, 기억조각 위치까지 그려서 넘겼습니다." }, { t: "밸런스 조정", v: "게임 난이도 QA", s: "빌드 테스트를 하며 무기와 성장 수치를 고쳤습니다.", d: "마지막 한 달 동안 빌드 테스트를 하며 활 우클릭 피해를 50에서 35로 낮추는 등 수치를 고쳤습니다." }, { t: "대사와 안내 문구", v: "튜토리얼 설계", s: "2관문 NPC 대사와 화면 안내 문구를 썼습니다.", d: "2관문 NPC 대사와 화면 안내 문구를 썼습니다." }],
       story: { problem: "'검을 2번 휘둘러 OO의 피해'처럼 짧게 쓴 기획서 때문에 개발과 아트가 서로 다른 결과물을 떠올리는 일이 반복됐습니다.",
         decision: "어떤 방식으로, 어느 속도로, 어떤 모션과 이펙트와 함께인지까지 적었습니다. 구현이 어려운 부분은 개발 쪽 의견을 듣고 기획을 고쳤습니다. 1관문은 100m 복도에 함정과 몹 스폰, 기억조각 위치까지 그려서 넘겼습니다.",
         result: "숙명여대 시각디자인과 졸업전시와 제3회 UNICON에 출품했습니다. 보스전과 엔딩은 전시 이후로 미뤘습니다. 지금도 기획서를 쓸 때 같은 기준을 지킵니다." },
-      vis: { groups: [{ h: "기획서", work: [{ cap: "1관문 함정 배치도" }, { cap: "전투 수치 표" }, { cap: "보스 패턴 기획" }] }] },
-      steps: [{ d: "4월", t: "페이퍼 프로토타입" }, { d: "7월", t: "1관문 함정 배치" }, { d: "8 ~ 9월", t: "2인 멀티 게임에서 1인 게임으로 재설계" }, { d: "10월", t: "테스트와 밸런싱" }],
+      vis: { split: true, groups: [
+          { h: "레벨 기획", work: [{ cap: "레벨 프로토타이핑", img: "gg_level2.webp", tall: true, full: "gg_level_fullc.webp", desc: "관문마다 함정과 CCTV, 몬스터가 나오는 위치를 지도에 표시했습니다." }] },
+          { h: "시스템 기획", work: [{ cap: "시스템 기획서", img: "gg_sys.webp", full: "gg_sys3_fullb.webp", desc: "스탯, 몬스터, 전투, 가면과 특수 스킬을 정리한 15쪽 문서 중 3쪽입니다." }] },
+          { h: "보스 기획", work: [{ cap: "보스 기획서", img: "gg_boss.webp", full: "gg_boss3_fullb.webp", desc: "보스의 공격 패턴과 페이즈 3개를 정리한 8쪽 문서 중 3쪽입니다." }] }] },
+      steps: [{ d: "04월", t: "페이퍼 프로토타입" }, { d: "05월", t: "스테이지 기획서 전달" }, { d: "07월", t: "1관문 함정 배치" }, { d: "09월", t: "1인 게임으로 재설계" }, { d: "11/01", t: "UNICON 전시" }],
       aside: { h: "세 관문", note: "저승사자가 되어 한 죄인의 기억 속 세 관문을 돌며 흩어진 영혼을 인도합니다.", kw: 9, rows: [
           { k: "1관문 회사 복도", v: "도망치는 영혼을 청동방울로 밀어 출구까지 인도합니다. 함정과 CCTV를 피해야 합니다." },
           { k: "2관문 사무실", v: "단서로 순서와 선택지를 찾아 제한 시간 안에 오브젝트를 조작합니다." },
@@ -2137,15 +2187,18 @@ const DATA = {
       shots: [{ cap: "1관문 함정 배치", kind: "map" }, { cap: "전투 수치 표", kind: "table" }, { cap: "보스 패턴 기획", kind: "flow" }],
       outcome: "숙명여대 시각디자인과 졸업전시와 제3회 UNICON에 출품했습니다.",
       links: [{ type: "video", url: "youtu.be/Ixv_3zEEVdQ" }], notion: "bow-harbor-d46.notion.site/3fb16e98dfd38178bda3dd3f721c3ce6" },
-    { id: "hero", title: "히어로 랜덤 디펜스", genre: "랜덤 디펜스", role: "기획 총괄", period: "2024", months: "07 ~ 08", team: "3명", tools: "Unity", kind: "curve", img: "p_hero.jpg",
-      periodFull: "2024.07 ~ 08", teamFull: "3명 (기획 1, 개발 2)", toolsFull: "Unity",
+    { id: "hero", solo: true, title: "히어로 랜덤 디펜스", genre: "랜덤 디펜스", role: "기획 총괄", period: "2024", months: "06 ~ 10", team: "3명", tools: "Unity", kind: "curve", img: "p_hero.jpg",
+      periodFull: "2024.06 ~ 10", teamFull: "3명 (기획 1, 개발 2)", toolsFull: "Unity",
       summary: "기획을 총괄한 게임으로 전북인디게임공모전 대상을 받았습니다.",
       tasks: [{ t: "등급 기준 수치화", v: "스테이지 난이도 밸런스 설계", s: "구간마다 필요한 유닛 등급을 수치로 정했습니다.", d: "구간마다 필요한 유닛 등급을 수치로 정하고 몬스터 체력과 방어력을 스테이지마다 크게 올렸습니다." }, { t: "뽑기와 합성 확률", v: "뽑기, 합성 확률 설계", s: "합성 기대값에서 뽑기 확률을 가져왔습니다.", d: "합성 기대값에서 뽑기 확률을 가져와 어느 쪽으로 얻든 기대값이 같게 했습니다." }, { t: "히든 미션 34개", v: "히든 미션 34개 기획", s: "수집, 도박, 타임어택에도 보상을 걸었습니다.", d: "수집, 도박, 타임어택 같은 다른 플레이에도 보상을 걸었습니다." }, { t: "시연 피드백 반영", v: "시연 피드백 반영, UI 개선", s: "기준을 알려 주는 팝업을 넣고 글자를 고쳤습니다.", d: "기준을 알려 주는 팝업을 넣고 글자 크기와 줄바꿈을 고쳤습니다." }],
       story: { problem: "UNICON 시연에서 가장 많이 나온 피드백이 난이도였습니다. 수치 자체보다 어떤 등급의 유닛이 필요한지 전달하지 못한 것이 원인이었습니다.",
         decision: "구간마다 필요한 유닛 등급을 수치로 정하고 몬스터 체력과 방어력을 스테이지마다 크게 올려 상위 등급의 가치를 키웠습니다. 시연 뒤에는 이 기준을 알려 주는 팝업을 넣고 글자 크기와 줄바꿈을 고쳤습니다.",
         result: "이 개선 버전으로 전북인디게임공모전 대상을 받았습니다. 수치가 맞아도 플레이어가 이유를 모르면 그냥 어려운 게임이 된다는 것을 배웠습니다." },
-      vis: { groups: [{ h: "기획 자료", work: [{ cap: "게임 화면" }, { cap: "뽑기와 합성 확률" }, { cap: "히든 미션 34개" }] }] },
-      steps: [{ d: "07/04", t: "개발 시작" }, { d: "08/20", t: "개발 완료" }, { d: "2024", t: "UNICON 출품" }, { d: "2024", t: "공모전 대상" }],
+      vis: { split: true, groups: [
+          { h: "확률 설계", work: [{ cap: "뽑기와 합성 확률", img: "hr_gacha.webp", tall: true, full: "hr_gacha_fullb.webp", desc: "합성 기대값에서 뽑기 확률을 가져왔습니다." }] },
+          { h: "난이도 밸런스", work: [{ cap: "스테이지와 몬스터 수치", img: "hr_stage.webp", full: "hr_stage_fullb.webp", desc: "구간마다 필요한 유닛 등급을 수치로 정했습니다." }] },
+          { h: "보상 설계", work: [{ cap: "히든 미션 34개", img: "hr_mission.webp", full: "hr_mission_fullb.webp", desc: "수집, 도박, 타임어택에도 보상을 걸었습니다." }] }] },
+      steps: [{ d: "06월", t: "컨셉 기획 완료" }, { d: "07/04", t: "개발 시작" }, { d: "08/20", t: "개발 완료" }, { d: "2024", t: "UNICON 출품" }, { d: "10월", t: "공모전 대상" }],
       aside: { h: "규모", kw: 7.5, rows: [
           { k: "유닛", v: "일반, 고급, 희귀, 전설, 신화 5등급에 5종씩 25종입니다." },
           { k: "스테이지", v: "50개입니다. 10스테이지마다 보스, 그 사이 5스테이지마다 미니보스가 나옵니다." },
@@ -2173,11 +2226,11 @@ const DATA = {
     { id: "more", thumb: "p_more2.webp", title: "그 밖의 작업", genre: "코스워크, 역기획, 분석", resumeTitle: "디벨로켓 코스워크", resumeLink: false, role: "기획 과제", period: "2026", months: "04 ~ 12", team: "과제별", tools: "Sheets, PPT", kind: "table",
       periodFull: "2025 ~ 2026", teamFull: "개인, 팀 과제", toolsFull: "Sheets, PPT, Figma",
       summary: "레벨, 퀘스트, 역기획, 게임 분석을 실제 게임에 대입해 연습했습니다.",
-      tasks: [{ t: "레벨디자인 시공의 심연", d: "아이온2에 맞춰 PvP와 PvE를 섞은 던전을 13섹션 문서로 설계했습니다." }, { t: "퀘스트 시스템 설계", d: "퀘스트 22개를 6챕터와 연동 테이블 6개 구조로 짰습니다." }, { t: "THE GLITCH", d: "비주얼 노벨 방탈출 팀 과제에서 타임루프 방에 프레임 1,335개를 연결했습니다." }, { t: "어비셜 코어", d: "5인 팀 과제에서 스탯을 3개로 덜어내고 방어 공식과 재료 수치를 목표에서 역산했습니다." }],
+      tasks: [{ t: "레벨 디자인 시공의 심연", d: "아이온2에 맞춰 PvP와 PvE를 섞은 던전을 13섹션 문서로 설계했습니다." }, { t: "퀘스트 시스템 설계", d: "퀘스트 22개를 6챕터와 연동 테이블 6개 구조로 짰습니다." }, { t: "THE GLITCH", d: "비주얼 노벨 방탈출 팀 과제에서 타임루프 방에 프레임 1,335개를 연결했습니다." }, { t: "어비셜 코어", d: "5인 팀 과제에서 스탯을 3개로 덜어내고 방어 공식과 재료 수치를 목표에서 역산했습니다." }],
       works: [
         { t: "방어력 공식 역산", m: "2026.10, 수치 분석", d: "'도깨비의 세계'에서 직접 맞아 보며 기록해 비율형 공식과 K≈2,380을 찾았습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381f19f51e0e1a163022b" },
         { t: "퀘스트 시스템 설계", m: "2026.06, 퀘스트와 데이터", d: "퀘스트 22개를 6챕터로 나누고 서로 연결된 테이블 6개로 설계했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" },
-        { t: "레벨디자인 시공의 심연", m: "2026.06, 레벨 디자인", d: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전을 13섹션 문서와 감정 곡선 차트로 설계했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" },
+        { t: "레벨 디자인 시공의 심연", m: "2026.06, 레벨 디자인", d: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전을 13섹션 문서와 감정 곡선 차트로 설계했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" },
         { t: "어비셜 코어", m: "2026.05 ~ 06, 5인 팀 과제", d: "스탯을 3개로 덜어내고 방어 공식과 재료 수치를 목표 수치에서 거꾸로 계산했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd3818f9a24e21e7b5657ee" },
         { t: "갤러그 시스템 역기획", m: "2026.05, 역기획", d: "공개되지 않은 수치를 '2.5초 = 속도 1'이라는 기준으로 정하고 게임 규칙을 문서로 옮겼습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381f2afa1cd3cf2c759d3" },
         { t: "'이환' 출시 게임 분석", m: "2026.05, 게임 분석", d: "출시 직후 게임을 개요부터 BM까지 한 문서로 분석했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381039583c66de0c589bf" },
@@ -2193,7 +2246,7 @@ const DATA = {
           { k: "문제", v: "초안 스탯이 11종 능력치와 4스탯으로 너무 많았고 방어력과 재료 수치를 정할 기준이 없었습니다." },
           { k: "결정", v: "MP, INT, 회피를 덜어내 3스탯으로 줄였습니다. 방어력은 '100에서 50% 감소'를 기준으로 K=100을 역산했고 재료는 던전 목표에서 거꾸로 계산해 구간마다 2배씩 늘렸습니다." },
           { k: "결과", v: "12챕터 전투 시스템 기획서와 성장, 코어트리, 파츠강화 문서, 능력치와 스킬, 재료 계산 테이블을 만들었습니다." }] },
-         { h: "레벨디자인 시공의 심연", note: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전, 개인 과제", kw: 4.5, rows: [
+         { h: "레벨 디자인 시공의 심연", note: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전, 개인 과제", kw: 4.5, rows: [
           { k: "문제", v: "레퍼런스인 알비온 온라인의 커럽트 던전과 달리 아이온2는 진영이 나뉘어 있습니다. 이 구조에서 유저가 몰입할 PvPvE를 고민했습니다." },
           { k: "결정", v: "레퍼런스를 참고해 감정 곡선 차트를 그리고 이를 기준으로 던전을 설계했습니다." },
           { k: "결과", v: "13섹션 레벨 디자인 문서와 레벨 에디터 작업물을 만들었습니다." }] }],
@@ -2214,7 +2267,7 @@ const DATA = {
     // short(선택): 명찰(첫 화면, 이력서 PDF 머리)과 이력 화면 SKILLS 칸처럼 나열되는 자리에 쓰는 짧은 이름. 없으면 name
     groups: [
       { name: "시스템 / 콘텐츠 기획", img: "sk_system.webp", doc: true, desc: "기존 시스템과 맞물리는 지점부터 봅니다.", points: ["새 콘텐츠가 기존 콘텐츠와 겹치지 않는 자리를 찾습니다.", "규칙 하나가 다른 시스템에 주는 영향까지 함께 설계합니다.", "보상과 수치는 실제 데이터에서 근거를 잡습니다."], proof: ["R.A.M.P", "몬스터파크 제안서"] },
-      { name: "긴장감과 짜릿함을 설계하는 기획자", short: "긴장감과 짜릿함", card: "긴장감과 짜릿함 설계", cardDesc: "손에 땀이 나는 순간을 좋아합니다.", img: "sk_tension.webp", fit: true, desc: "결과를 알 수 없어서 손에 땀이 나는 순간을 좋아합니다.", points: ["잃을 게 있어야 얻었을 때 짜릿하다", "마지막 순간까지 결과를 알 수 없어야 한다", "보상이 없으면 다시 하기 싫다", "쉴 틈이 없으면 지친다"], proof: [], link: { t: "긴장감 포트폴리오", url: "claude.ai/artifact/ULGNyC7qe76eMRA7iG4CSo" } },
+      { name: "긴장감과 짜릿함 설계", short: "긴장감과 짜릿함", card: "긴장감과 짜릿함 설계", cardDesc: "손에 땀이 나는 순간을 좋아합니다.", img: "sk_tension.webp", fit: true, desc: "결과를 알 수 없어서 손에 땀이 나는 순간을 좋아합니다.", points: ["잃을 게 있어야 얻었을 때 짜릿합니다.", "마지막 순간까지 결과를 알 수 없어야 합니다.", "보상이 없으면 다시 하기 싫어집니다.", "쉴 틈이 없으면 지칩니다."], proof: [], link: { t: "긴장감 포트폴리오", url: "claude.ai/artifact/ULGNyC7qe76eMRA7iG4CSo" } },
       { name: "구체적인 기획서", img: "sk_doc.webp", doc: true, desc: "읽는 사람이 같은 장면을 떠올리게 씁니다.", points: ["동작, 속도, 연출까지 수치와 함께 적습니다.", "일어나는 일을 시간 순서대로 표로 정리합니다.", "확정된 내용과 임시 내용을 구분해 표시합니다."], proof: ["귀결: 혼의 기억", "R.A.M.P"] },
       { name: "AI 활용 및 개발 환경 설계", img: "sk_ai.webp", doc: true, cardDesc: "AI가 일하는 방식까지 설계합니다.", desc: "AI가 일하는 방식까지 설계해 결과를 끌어냅니다.", points: ["단계별 설계 문서로 AI 구현을 관리합니다.", "Blender, Notion, Figma 같은 툴을 MCP로 연결해 작업에 씁니다.", "규칙, 명령어, 훅으로 같은 기준을 지키게 합니다.", "혼자 쓰던 방식을 팀 환경으로 넓혀 적용합니다."], proof: [], link: { t: "AI 개발 환경 설계", url: "bow-harbor-d46.notion.site/40216e98dfd3815baf62de74cd6bf691" } }
     ],
@@ -2531,7 +2584,7 @@ function rsHome() {
   const aw = R.awards.map(x => `<li class="awc">${SEAL}<span><span class="ay">${h(x.term)}</span><b>${h(x.org)}</b>${x.desc ? `<span class="ds">${h(x.desc)}</span>` : ""}</span><em class="pz">${h(x.role)}</em></li>`).join("");
   return `<div class="pg rsH in">
     <aside class="me" style="--k:0"><div class="idr"><div class="photo">${PHOTO()}</div>
-        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=190" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
+        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=209" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
         <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
         <a class="ib" href="mailto:${h(mail)}" data-tip="메일 보내기" aria-label="메일 보내기">${IC.mail}</a></div></div></div>
       <p class="tg">${h(ME.tagline)}</p><p class="intro">${h(ME.intro).replace(/[|\n]/g, "<br>")}</p>
@@ -2588,12 +2641,13 @@ function pfOneW(i) {
     </section></div>${subNav(i, 0)}`;
 }
 // 그림 위주 (r47): vis가 있는 프로젝트. 글은 제목, 한 줄 소개, 한 일 이름, 그림 설명 한 줄만 남긴다
-const vfig = (y, i, wd) => !y.img ? `<figure class="emp"><span class="plate emp"><span>자료 준비 중</span></span><figcaption><b>${h(y.cap)}</b></figcaption></figure>` : `<figure${wd ? ' class="wd"' : ""}><button class="zb" data-zoom="${h(src(y.full || y.img))}"${/_fullb?\./.test(y.full || "") ? " data-long" : ""} data-cap="${h(y.cap)}"${y.src ? ` data-src="${h(y.src)}"` : ""} aria-label="${h(y.cap)} 크게 보기">${plate("map", pcls(i), false, `<i class="zi">${IC.zoom}</i>`, y.img)}</button>${y.full ? `<img hidden alt="" src="${h(src(y.full))}">` : ""}<figcaption>${wd ? `<i class="dk" aria-hidden="true">${IC.page}</i>` : ""}<b>${h(y.cap)}</b>${y.desc ? `<span>${h(y.desc)}</span>` : ""}</figcaption></figure>`;
+const vfig = (y, i, wd) => !y.img ? `<figure class="emp"><span class="plate emp"><span>자료 준비 중</span></span><figcaption><b>${h(y.cap)}</b></figcaption></figure>` : `<figure${wd ? ` class="wd${y.whole ? " wh" : ""}${y.tall ? " vt" : ""}"` : ""}><button class="zb" data-zoom="${h(src(y.full || y.img))}"${/_fullb?\./.test(y.full || "") ? " data-long" : ""} data-cap="${h(y.cap)}"${y.src ? ` data-src="${h(y.src)}"` : ""} aria-label="${h(y.cap)} 크게 보기">${plate("map", pcls(i), false, `<i class="zi">${IC.zoom}</i>`, y.img)}</button>${y.full ? `<img hidden alt="" src="${h(src(y.full))}">` : ""}<figcaption>${wd ? `<i class="dk" aria-hidden="true">${IC.page}</i>` : ""}<b>${h(y.cap)}</b>${y.desc ? `<span>${h(y.desc)}</span>` : ""}</figcaption></figure>`;
 // 그림 크게 보기 (r52): 그림을 누르면 화면 위에 크게. 바깥이나 닫기를 누르거나 Esc로 닫는다
 let zoomFrom = null;
 function zoomOpen(b) { zoomClose(); zoomFrom = b; const d = document.createElement("div"); d.className = "zv" + ("long" in b.dataset ? " lg" : ""); d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", b.dataset.cap + " 크게 보기");
-  d.innerHTML = `<div class="zw"><button class="ib" data-zclose aria-label="닫기">${IC.x}</button><figure><figcaption><b>${h(b.dataset.cap)}</b>${b.dataset.src ? `<span>${h(b.dataset.src)}</span>` : ""}</figcaption><div class="zs" tabindex="0"><img src="${h(b.dataset.zoom)}" alt="${h(b.dataset.cap)}" decoding="sync"></div></figure></div>`; const im = d.querySelector("img"); const show = () => { document.body.appendChild(d); d.querySelector("button").focus(); }; im.complete ? show() : (im.onload = im.onerror = show, setTimeout(() => d.isConnected || zoomFrom !== b || show(), 1200)); }
-function zoomClose() { const d = document.querySelector(".zv"); if (!d) return false; d.remove(); if (zoomFrom && zoomFrom.isConnected) zoomFrom.focus(); zoomFrom = null; return true; }
+  d.innerHTML = `<div class="zw"><button class="ib" data-zclose aria-label="닫기">${IC.x}</button><figure><figcaption><b>${h(b.dataset.cap)}</b>${b.dataset.src ? `<span>${h(b.dataset.src)}</span>` : ""}</figcaption><div class="zs" tabindex="0"><img src="${h(b.dataset.zoom)}" alt="${h(b.dataset.cap)}" decoding="sync"></div></figure></div>`; const im = d.querySelector("img"); const show = () => { if (zoomFrom !== b || d.isConnected || document.querySelector(".zv:not(.out)")) return; document.body.appendChild(d); d.querySelector("button").focus(); }; im.complete ? show() : (im.onload = im.onerror = show, setTimeout(() => d.isConnected || zoomFrom !== b || show(), 1200)); }
+function zoomClose() { const d = document.querySelector(".zv:not(.out)"); if (!d) return false; if (calm()) d.remove(); else { d.classList.add("out"); setTimeout(() => d.remove(), 150); }   // 닫힐 때도 짧게 옅어진다 (r102)
+  if (zoomFrom && zoomFrom.isConnected) zoomFrom.focus({ preventScroll: true }); zoomFrom = null; return true; }
 function pfOneV(i) {
   const p = P[i], V = p.vis;
   return `<div class="pg pfO pfX pfV in">
@@ -2613,7 +2667,7 @@ function pfTwoV(i) {
   let hinted = !V.groups.some(g => (g.pair || [g]).some(q => q.work.some(y => y.img)));
   const vrow = g => `<div class="vr"><p class="eh"><b>${h(g.h)}</b>${hinted ? "" : (hinted = true, `<span class="vhint">${IC.zoom}<span>그림을 누르면 크게 볼 수 있습니다</span></span>`)}</p><div class="sh2" style="--c:${g.work.length}">${g.work.map(y => vfig(y, i, g.work.length <= 2 && !!y.desc)).join("")}</div></div>`;
   return `<div class="pg pfO pfX pfV pfV2 in${V.groups && V.groups.length === 1 ? " one" : ""}"><section class="vg" style="--k:0">
-    ${V.groups ? V.groups.map(g => g.pair ? `<div class="vr2">${g.pair.map(vrow).join("")}</div>` : vrow(g)).join("") : `<div class="sh2" style="--c:${V.cols || 3}">${V.work.map(y => vfig(y, i)).join("")}</div>`}</section></div>${subNav(i, 1)}`;
+    ${V.split ? `<div class="vsp">${vrow(V.groups[0])}<div class="vcol">${V.groups.slice(1).map(vrow).join("")}</div></div>` : V.groups ? V.groups.map(g => g.pair ? `<div class="vr2">${g.pair.map(vrow).join("")}</div>` : vrow(g)).join("") : `<div class="sh2" style="--c:${V.cols || 3}">${V.work.map(y => vfig(y, i)).join("")}</div>`}</section></div>${subNav(i, 1)}`;
 }
 // 1장 넓게 쓰기 (r42): story가 있는 프로젝트만. 세 칸 = 소개와 한 일 / 문제, 결정, 결과 / 그림과 숫자
 function pfOneX(i) {
@@ -2693,7 +2747,7 @@ $("#bn").textContent = ME.name; $("#bj").textContent = ME.job; $("#bs").hidden =
 $("#nav").innerHTML = S.map(s => `<button data-go="${s.id}" data-t="${s.id}">${si(s.id)}<span>${h(s.ko)}</span></button>`).join("");
 function homeHTML() {
   const tag = h(ME.tagline);
-  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=190" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
+  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=209" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
       <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
       <button class="ib" data-copy="${h(linkOf("이메일"))}" data-tip="이메일 주소 복사" aria-label="이메일 복사">${IC.mail}</button></div>`;
   const top = SK === "b" ? `<header class="hero">
@@ -2763,8 +2817,16 @@ function ghostFrom(id, r, rad, bh, withArt) {
 // 첫 화면 카드 한 장의 기울지 않은 자리와 치수
 function cardBox(card) {
   const prev = card.style.cssText; card.style.transition = "none"; card.style.rotate = "0deg"; card.style.scale = "none";
-  card.style.translate = "none"; card.style.top = "round(-4em, var(--dq, 1px))"; const r = rect($(".front", card)), em = parseFloat(getComputedStyle(card).fontSize), wn = $(".win", card), w = rect(wn);
-  card.style.cssText = prev; return { r, em, k: { bh: w.top - r.top, ml: w.left - r.left, mb: r.bottom - w.bottom, wr: parseFloat(getComputedStyle(wn).borderTopLeftRadius), bg: getComputedStyle(wn).backgroundColor } };
+  card.style.translate = "none"; card.style.top = "round(-4em, var(--dq, 1px))"; const r = rect($(".front", card)), em = parseFloat(getComputedStyle(card).fontSize), wn = $(".win", card), w = rect(wn), ix = $(".tt .ix", card), xr = ix && rect(ix), lab = ix ? { x: xr.left - r.left, y: xr.top + xr.height / 2 - r.top, fs: parseFloat(getComputedStyle(ix).fontSize) } : null;
+  card.style.cssText = prev; return { r, em, k: { lab, bh: w.top - r.top, ml: w.left - r.left, mb: r.bottom - w.bottom, wr: parseFloat(getComputedStyle(wn).borderTopLeftRadius), bg: getComputedStyle(wn).backgroundColor } };
+}
+// 사본의 번호·영문 이름표를 카드의 것과 같은 자리·크기로 보이게 하는 변환 (r95). 카드 자리 r, 치수 k 기준
+function labelAt(g, r, k) {
+  const eb = $(".eb", g), gi = eb && $("i", eb); if (!gi || !k.lab) return null;
+  const keep = g.style.cssText; g.style.cssText += `;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--bh:${k.bh}px`;
+  eb.style.transformOrigin = "0 0"; const s = k.lab.fs / parseFloat(getComputedStyle(gi).fontSize), e = rect(eb), a = rect(gi);
+  const dx = r.left + k.lab.x - (e.left + (a.left - e.left) * s), dy = r.top + k.lab.y - (e.top + (a.top + a.height / 2 - e.top) * s);
+  g.style.cssText = keep; return { el: eb, t: `translate(${dx}px, ${dy}px) scale(${s})` };
 }
 async function openFromCard(id, pg) {
   delete document.documentElement.dataset.peek;
@@ -2774,8 +2836,10 @@ async function openFromCard(id, pg) {
   await wait(calm() ? 0 : 110);
   const { r, em, k } = cardBox(card);
   rc.classList.add("hold"); paint(id, pg); reader.hidden = false; reader.style.visibility = "hidden"; const to = rect(rc); const rcs = getComputedStyle(rc);
-  if (calm()) { rc.classList.remove("hold"); home.hidden = true; reader.style.visibility = ""; await anim(reader, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); reader.getAnimations().forEach(a => a.cancel()); return done(); }
-  const g = ghostFrom(id, r, 5 * em, k.bh, true); const gw = $(".gw", g);
+  if (calm()) { rc.classList.remove("hold"); home.hidden = true; reader.style.visibility = ""; await anim(reader, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); reader.getAnimations().forEach(a => a.cancel()); card.classList.remove("lift"); home.classList.remove("leave"); return done(); }
+  // 카드가 미리보기 면을 보이고 있으면(마우스를 올렸거나 키보드로 고름) 사본에 표지 그림을 넣지 않는다 (r95)
+  const wbEl = $(".wb", card), back = !!wbEl && +getComputedStyle(wbEl).opacity > .5; if (back) k.bg = "#fff";
+  const g = ghostFrom(id, r, 5 * em, k.bh, !back); const gw = $(".gw", g), lab = labelAt(g, r, k);
   // 시작: 카드와 그 위의 사본을 잠깐 겹쳐서 바꾼다 (첫 장면이 툭 바뀌지 않게)
   card.style.opacity = "0"; const xf = [anim(card, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "ease-out" }), anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out", fill: "backwards" })];
   gw.style.cssText = `margin:0 ${k.ml}px ${k.mb}px;border-radius:${k.wr}px`;
@@ -2786,7 +2850,8 @@ async function openFromCard(id, pg) {
     anim(g, [{ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: 5 * em + "px", gridTemplateRows: `${k.bh}px 1fr`, boxShadow: gsh },
       { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px", borderRadius: rcs.borderTopLeftRadius, gridTemplateRows: `${bandH}px 1fr`, boxShadow: rsh }], { duration: D, easing: E }),
     anim(gw, [{ margin: `0 ${k.ml}px ${k.mb}px`, borderRadius: k.wr + "px", backgroundColor: k.bg }, { margin: `0 ${pad}px ${pad}px`, borderRadius: pr + "px", backgroundColor: "#fff" }], { duration: D, easing: E }),
-    anim($(".art", gw), [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .94 }], { duration: 260, easing: "ease-in" })
+    back ? null : anim($(".art", gw), [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .94 }], { duration: 260, easing: "ease-in" }),
+    lab ? anim(lab.el, [{ transform: lab.t }, { transform: "none" }], { duration: D, easing: E }) : null
   ]);
   await Promise.all(xf); card.getAnimations().forEach(a => a.cancel());
   home.hidden = true; card.style.opacity = ""; card.classList.remove("lift"); home.classList.remove("leave");
@@ -2811,7 +2876,7 @@ async function closeToCard() {
   const wcs = getComputedStyle($(".wf", card) || $(".win", card)), tint = document.createElement("i"); tint.style.cssText = `position:absolute;inset:0;opacity:0;pointer-events:none;background:${wcs.background}`; gw.insertBefore(tint, gw.firstChild);
   rc.style.visibility = "hidden";   // 뒤에 겹친 장들은 툭 사라지지 않고 카드 뒤로 들어간다
   $$(".re", reader).forEach(e => e.animate([{}, { translate: "0 0", opacity: 0 }], { duration: 180, easing: "ease-in", fill: "forwards" }));
-  const D = 420, E = "cubic-bezier(.3,.7,.2,1)";
+  const D = 420, E = "cubic-bezier(.3,.7,.2,1)", lab = labelAt(g, r, k);
   setTimeout(() => home.classList.remove("leave"), D * .38);   // 다른 카드와 머리글은 날아오는 동안 먼저 돌아와 있다
   const gsh = getComputedStyle(g).boxShadow, rsh = rcs.boxShadow;
   await Promise.all([
@@ -2819,6 +2884,7 @@ async function closeToCard() {
       { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: 5 * em + "px", gridTemplateRows: `${k.bh}px 1fr`, boxShadow: gsh }], { duration: D, easing: E, fill: "forwards" }),
     anim(gw, [{ margin: `0 ${pad}px ${pad}px`, borderRadius: pr + "px", backgroundColor: "#fff" }, { margin: `0 ${k.ml}px ${k.mb}px`, borderRadius: k.wr + "px", backgroundColor: k.bg }], { duration: D, easing: E, fill: "forwards" }),
     anim($(".art", gw), [{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: D - 300, easing: "ease-out", fill: "both" }),
+    lab ? anim(lab.el, [{ transform: "none" }, { transform: lab.t }], { duration: D, easing: E, fill: "forwards" }) : null,
     anim(tint, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 120, easing: "ease-out" }),
     anim(snap, [{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }),
     // 끝: 사본과 실제 카드를 잠깐 겹쳐서 바꾼다 (마지막 장면이 툭 바뀌지 않게)
@@ -2835,7 +2901,7 @@ async function closeToCard() {
 async function turn(id, pg, dir) {
   busy = true;
   if (calm()) { paint(id, pg); await anim(rc, [{ opacity: .3 }, { opacity: 1 }], { duration: 160 }); rc.getAnimations().forEach(a => a.cancel()); return done(); }
-  const r = rect(rc), fly = still(rc.cloneNode(true)); fly.removeAttribute("id"); fly.classList.add("fly");
+  const r = rect(rc), fly = still(rc.cloneNode(true)); fly.removeAttribute("id"); fly.classList.add("fly"); keepHover(rc, fly);
   fly.style.cssText = `inset:auto;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   $$("[id]", fly).forEach(e => e.removeAttribute("id")); fly.dataset.t = reader.dataset.t; document.body.appendChild(fly);
   paint(id, pg); const np = $(".panel", rc);
@@ -2847,6 +2913,13 @@ async function turn(id, pg, dir) {
   ]);
   fly.remove(); done();
 }
+// 사라지는 장(사본)은 마우스가 올라간 상태를 잃는다. 올려 둔 것이 첫 화면에 툭 돌아가지 않게, 지금 모양을 사본에 그대로 적는다 (r101)
+function keepHover(from, to) {
+  const hv = $$(":hover", from); if (!hv.length) return; const top = hv[hv.length - 1], root = top.closest("button, a, [tabindex], [data-zoom], [data-flip], [data-go]") || top;
+  if (root === from || !from.contains(root)) return; const A = $$("*", from), B = $$("*", to); if (A.length !== B.length) return;
+  [root, ...$$("*", root)].forEach(e => { const i = A.indexOf(e), c = B[i]; if (i < 0 || !c) return; const s = getComputedStyle(e);
+    ["scale", "translate", "rotate", "transform", "top", "opacity", "color", "backgroundColor", "borderColor", "boxShadow", "filter"].forEach(p => c.style[p] = s[p]); c.style.transition = "none"; });
+}
 function still(el) { $$(".in", el).forEach(e => e.classList.remove("in")); $$(".swap", el).forEach(e => e.classList.remove("swap")); el.classList.remove("in"); return el; }
 function done() { busy = false; setTimeout(route, 0); const t = $(".band h1", rc); if (t) t.focus({ preventScroll: true }); }
 
@@ -2857,6 +2930,7 @@ async function route() {
   if (busy) return;
   const n = parse();
   if (n.id === cur.id && n.pg === cur.pg) { hist.step = null; return; }
+  zoomClose();   // 장이 바뀌면 크게 보기는 닫는다 (r101)
   const prev = cur; cur = n;
   const step = hist.step; hist.step = null;
   const same = (a, b) => a && b && a.id === b.id && a.pg === b.pg, last = a => a[a.length - 1];
@@ -2940,7 +3014,7 @@ async function copy(t, btn) { try { await navigator.clipboard.writeText(t); } ca
   if (btn && !btn.classList.contains("ok")) { const was = btn.innerHTML; btn.classList.add("ok"); btn.innerHTML = IC.check; setTimeout(() => { btn.classList.remove("ok"); btn.innerHTML = was; }, 1600); } }
 
 // ----- 누르기 -----
-function pfSolo(p) { return !!((p.vis && p.vis.pages) || p.works); }   // 한 장짜리 프로젝트
+function pfSolo(p) { return !!(p.solo || (p.vis && p.vis.pages) || p.works); }   // 한 장짜리 프로젝트
 const pfIndex = i => 1 + P.slice(0, i).reduce((a, p) => a + (pfSolo(p) ? 1 : 2), 0);   // 프로젝트 i의 첫 장 (프로젝트마다 2장)
 document.addEventListener("click", e => {
   // 바깥 링크: 겉 틀(index.html) 안에서 열렸으면 겉 틀 쪽에서 새 탭을 연다 (안쪽 틀에서는 새 탭이 막히는 곳이 있다)
@@ -2950,7 +3024,7 @@ document.addEventListener("click", e => {
   if ((b = t.closest('a[href="#"]'))) e.preventDefault();
   endIntro();
   if (busy) return;
-  if (document.querySelector(".zv")) { if (t.closest("[data-zclose]") || !t.closest(".zv figure")) zoomClose(); return; }
+  if (document.querySelector(".zv:not(.out)")) { if (t.closest("[data-zclose]") || !t.closest(".zv figure")) zoomClose(); return; }
   if ((b = t.closest("[data-zoom]"))) return zoomOpen(b);
   if ((b = t.closest("figure.wd")) && (b = b.querySelector("[data-zoom]"))) return zoomOpen(b);   // 넓은 칸은 표지 글을 눌러도 크게 보기
   if ((b = t.closest("[data-copy]"))) return copy(b.dataset.copy, b);
@@ -2974,6 +3048,7 @@ document.addEventListener("keydown", e => {
   const k = e.key;
   if (!cur.id) { const n = "1234".indexOf(k); if (n >= 0) { touched = true; return go(S[n].id, 0); } return; }
   if (k === "Escape" && zoomClose()) { e.preventDefault(); return; }
+  if (document.querySelector(".zv:not(.out)")) return;   // 크게 보기 중에는 뒤 장을 넘기지 않는다 (r101)
   if (k === "Escape") { e.preventDefault(); return go(null); }
   if (k === "Backspace" && hist.back.length && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); const q = hist.back.pop(); hist.fwd.push({ ...cur }); hist.step = true; shot = 0; return go(q.id, q.pg); }
   if (k === "ArrowRight" || k === "ArrowLeft") { const d = k === "ArrowRight" ? 1 : -1, n = cur.pg + d; if (n >= 0 && n < PAGES[cur.id].length) { e.preventDefault(); shot = 0; go(cur.id, n); } }
