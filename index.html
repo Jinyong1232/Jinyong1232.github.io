@@ -2007,7 +2007,8 @@ const DATA = {
     ],
     education: [{ term: "2022 졸업", org: "서울과학기술대학교", role: "전자IT미디어공학과", desc: "" }],
     awards: [
-      { term: "2024", org: "전북인디게임공모전", role: "대상", desc: "히어로 랜덤 디펜스 기획 총괄" }
+      { term: "2024", org: "전북인디게임공모전", role: "대상", desc: "히어로 랜덤 디펜스 기획 총괄" },
+      { term: "2026", org: "디벨로켓", role: "공로상", desc: "R.A.M.P 팀 프로젝트 팀장" }
     ],
     military: "육군 만기전역 (2018.01)"   // 이력 첫 장과 이력서 PDF의 병역 칸
   },
@@ -2228,8 +2229,8 @@ const DATA = {
       tasks: [{ t: "레벨 디자인 시공의 심연", d: "아이온2에 맞춰 PvP와 PvE를 섞은 던전을 13섹션 문서로 설계했습니다." }, { t: "퀘스트 시스템 설계", d: "퀘스트 22개를 6챕터와 연동 테이블 6개 구조로 짰습니다." }, { t: "THE GLITCH", d: "비주얼 노벨 방탈출 팀 과제에서 타임루프 방에 프레임 1,335개를 연결했습니다." }, { t: "어비셜 코어", d: "5인 팀 과제에서 스탯을 3개로 덜어내고 방어 공식과 재료 수치를 목표에서 역산했습니다." }],
       works: [
         { t: "방어력 공식 역산", m: "2026.10, 수치 분석", d: "'도깨비의 세계'에서 직접 맞아 보며 기록해 비율형 공식과 K≈2,380을 찾았습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381f19f51e0e1a163022b" },
-        { t: "퀘스트 시스템 설계", m: "2026.06, 퀘스트와 데이터", d: "퀘스트 22개를 6챕터로 나누고 서로 연결된 테이블 6개로 설계했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" },
-        { t: "레벨 디자인 시공의 심연", m: "2026.06, 레벨 디자인", d: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전을 13섹션 문서와 감정 곡선 차트로 설계했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd38197a189e20fed7879e4" },
+        { t: "퀘스트 시스템 설계", m: "2026.06, 퀘스트와 데이터", d: "퀘스트 22개를 6챕터로 나누고 서로 연결된 테이블 6개로 설계했습니다.", link: "bow-harbor-d46.notion.site/43a16e98dfd38112a8dadbabdc7ed3f2" },
+        { t: "레벨 디자인 시공의 심연", m: "2026.06, 레벨 디자인", d: "아이온2에 맞춘 PvP와 PvE 하이브리드 던전을 13섹션 문서와 감정 곡선 차트로 설계했습니다.", link: "bow-harbor-d46.notion.site/43a16e98dfd381368e5af3c64c566189" },
         { t: "어비셜 코어", m: "2026.05 ~ 06, 5인 팀 과제", d: "스탯을 3개로 덜어내고 방어 공식과 재료 수치를 목표 수치에서 거꾸로 계산했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd3818f9a24e21e7b5657ee" },
         { t: "갤러그 시스템 역기획", m: "2026.05, 역기획", d: "공개되지 않은 수치를 '2.5초 = 속도 1'이라는 기준으로 정하고 게임 규칙을 문서로 옮겼습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381f2afa1cd3cf2c759d3" },
         { t: "'이환' 출시 게임 분석", m: "2026.05, 게임 분석", d: "출시 직후 게임을 개요부터 BM까지 한 문서로 분석했습니다.", link: "bow-harbor-d46.notion.site/3fc16e98dfd381039583c66de0c589bf" },
@@ -2583,7 +2584,7 @@ function rsHome() {
   const aw = R.awards.map(x => `<li class="awc">${SEAL}<span><span class="ay">${h(x.term)}</span><b>${h(x.org)}</b>${x.desc ? `<span class="ds">${h(x.desc)}</span>` : ""}</span><em class="pz">${h(x.role)}</em></li>`).join("");
   return `<div class="pg rsH in">
     <aside class="me" style="--k:0"><div class="idr"><div class="photo">${PHOTO()}</div>
-        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=210" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
+        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=212" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
         <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
         <a class="ib" href="mailto:${h(mail)}" data-tip="메일 보내기" aria-label="메일 보내기">${IC.mail}</a></div></div></div>
       <p class="tg">${h(ME.tagline)}</p><p class="intro">${h(ME.intro).replace(/[|\n]/g, "<br>")}</p>
@@ -2746,7 +2747,7 @@ $("#bn").textContent = ME.name; $("#bj").textContent = ME.job; $("#bs").hidden =
 $("#nav").innerHTML = S.map(s => `<button data-go="${s.id}" data-t="${s.id}">${si(s.id)}<span>${h(s.ko)}</span></button>`).join("");
 function homeHTML() {
   const tag = h(ME.tagline);
-  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=210" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
+  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=212" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
       <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
       <button class="ib" data-copy="${h(linkOf("이메일"))}" data-tip="이메일 주소 복사" aria-label="이메일 복사">${IC.mail}</button></div>`;
   const top = SK === "b" ? `<header class="hero">
