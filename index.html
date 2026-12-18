@@ -4,7 +4,6 @@
 <meta property="og:title" content="김진용 포트폴리오">
 <meta property="og:description" content="감정이 재미가 되는 순간을 설계합니다.">
 <meta property="og:type" content="website">
-
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* ===== 카드 덱 v2 =====
@@ -2222,7 +2221,7 @@ const DATA = {
       ],
       shots: [{ cap: "몬스터 체력 곡선", kind: "curve" }, { cap: "뽑기와 합성 확률", kind: "table" }, { cap: "히든 미션 34개", kind: "table" }],
       outcome: "개선 버전으로 전북인디게임공모전 대상을 받았습니다. 유닛 25종, 50스테이지, 히든 미션 34개 규모입니다.",
-      links: [{ type: "retro", tip: "회고 읽기", url: "bow-harbor-d46.notion.site/3fc16e98dfd381c8a88cf0319adab153" }], notion: "bow-harbor-d46.notion.site/3ff16e98dfd3815b8d7bfba72c1dc636" },
+      links: [{ type: "code", url: "github.com/gdevhun/HeroRandomDefence" }, { type: "retro", tip: "회고 읽기", url: "bow-harbor-d46.notion.site/3fc16e98dfd381c8a88cf0319adab153" }], notion: "bow-harbor-d46.notion.site/3ff16e98dfd3815b8d7bfba72c1dc636" },
     { id: "more", thumb: "p_more2.webp", title: "그 밖의 작업", genre: "코스워크, 역기획, 분석", resumeTitle: "디벨로켓 코스워크", resumeLink: false, role: "기획 과제", period: "2026", months: "04 ~ 12", team: "과제별", tools: "Sheets, PPT", kind: "table",
       periodFull: "2025 ~ 2026", teamFull: "개인, 팀 과제", toolsFull: "Sheets, PPT, Figma",
       summary: "레벨, 퀘스트, 역기획, 게임 분석을 실제 게임에 대입해 연습했습니다.",
@@ -2584,7 +2583,7 @@ function rsHome() {
   const aw = R.awards.map(x => `<li class="awc">${SEAL}<span><span class="ay">${h(x.term)}</span><b>${h(x.org)}</b>${x.desc ? `<span class="ds">${h(x.desc)}</span>` : ""}</span><em class="pz">${h(x.role)}</em></li>`).join("");
   return `<div class="pg rsH in">
     <aside class="me" style="--k:0"><div class="idr"><div class="photo">${PHOTO()}</div>
-        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=209" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
+        <div class="nm"><b>${h(ME.name)}</b><span class="en">${h(ME.en)}</span><span class="job">${h(ME.jobEn)}</span><div class="acts"><a class="ib fill" href="${SK === "b" ? "resume_b.html?v=210" : "resume.html"}" data-tip="이력서 PDF (A4 한 장)" aria-label="이력서 PDF 열기">${IC.pdf}</a>
         <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
         <a class="ib" href="mailto:${h(mail)}" data-tip="메일 보내기" aria-label="메일 보내기">${IC.mail}</a></div></div></div>
       <p class="tg">${h(ME.tagline)}</p><p class="intro">${h(ME.intro).replace(/[|\n]/g, "<br>")}</p>
@@ -2623,7 +2622,7 @@ const subNav = (i, sub) => {
 const pfHead = (p, i) => `<div class="tp"><span class="chip"><span class="tx">${h(p.genre)}</span></span>
         ${pLinks(p)}</div>`;
 // 프로젝트 바깥 링크 (0~3개) + 노션. 주소가 비어 있으면 단추가 없다
-const LKT = { video: ["플레이 영상 보기", "play", "플레이 영상"], pdf: ["기획서 PDF 보기", "pdf", "기획서 PDF"], play: ["직접 플레이하기", "game", "직접 플레이"], web: ["바깥 링크 열기", "out", "링크"], docs: ["기획서 보기", "page", "기획서"], retro: ["회고 읽기", "retro", "회고"] };
+const LKT = { video: ["플레이 영상 보기", "play", "플레이 영상"], pdf: ["기획서 PDF 보기", "pdf", "기획서 PDF"], play: ["직접 플레이하기", "game", "직접 플레이"], web: ["바깥 링크 열기", "out", "링크"], code: ["GitHub 저장소 보기", "out", "GitHub"], docs: ["기획서 보기", "page", "기획서"], retro: ["회고 읽기", "retro", "회고"] };
 const pLinks = p => { const L = (p.links || []).filter(l => l && l.url).slice(0, 3).map((l, n) => { const [tip, ic, lb] = LKT[l.type] || LKT.web; return n ? ext(l.url, l.tip || tip, IC[ic]) : `<a class="ib lb k-${ic}" href="${h(url(l.url))}" target="_blank" rel="noopener" aria-label="${h(l.tip || tip)}">${IC[ic]}<span>${h(l.lb || lb)}</span></a>`; });
   if (p.notion) L.push(ext(p.notion, "노션에서 자세히 보기", IC.doc));
   return L.length ? `<span class="lks">${L.join("")}</span>` : ""; };
@@ -2747,7 +2746,7 @@ $("#bn").textContent = ME.name; $("#bj").textContent = ME.job; $("#bs").hidden =
 $("#nav").innerHTML = S.map(s => `<button data-go="${s.id}" data-t="${s.id}">${si(s.id)}<span>${h(s.ko)}</span></button>`).join("");
 function homeHTML() {
   const tag = h(ME.tagline);
-  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=209" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
+  const LK = `<div class="links"><a class="ib lb k-pdf" href="${SK === "b" ? "resume_b.html?v=210" : "resume.html"}" aria-label="이력서 PDF 열기">${IC.pdf}<span>이력서 PDF</span></a>
       <a class="ib" href="${h(url(linkOf("노션")) || "#")}"${linkOf("노션") ? ' target="_blank" rel="noopener"' : ""} data-tip="노션 포트폴리오 열기" aria-label="노션 포트폴리오">${IC.doc}</a>
       <button class="ib" data-copy="${h(linkOf("이메일"))}" data-tip="이메일 주소 복사" aria-label="이메일 복사">${IC.mail}</button></div>`;
   const top = SK === "b" ? `<header class="hero">
